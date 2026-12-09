@@ -20,6 +20,10 @@ and keeps the small text summaries in results/reports/<revision>/<config>/.
 Examples (repository root):
   python common/scripts/quartus_sweep.py multiplier/shift_and_add_core
   python common/scripts/quartus_sweep.py multiplier/shift_and_add_core --set WIDTH=8 --set ARCH=1
+  python common/scripts/quartus_sweep.py multiplier/shift_and_add_core --config scripts/sweep_mixed.json
+
+A sweep file may also hold "configs": [{"WA": 8, "WB": 128, ...}, ...] - explicit
+parameter sets added to the cartesian product of "sweep".
 """
 from __future__ import annotations
 
@@ -97,24 +101,43 @@ def main() -> int:
     ap.add_argument("project_dir", type=Path)
     ap.add_argument("--revision", help="override sweep.json revision")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=V1,V2")
+    ap.add_argument("--config", default="scripts/sweep.json",
+                    help="sweep description, relative to the project (default scripts/sweep.json)")
+    ap.add_argument("--dry-run", action="store_true", help="list the configurations only")
     args = ap.parse_args()
 
     pdir = args.project_dir.resolve()
-    cfg = json.loads((pdir / "scripts" / "sweep.json").read_text(encoding="utf-8"))
+    cfg = json.loads((pdir / args.config).read_text(encoding="utf-8"))
     qpf = next(pdir.glob("*.qpf"))
     project = qpf.stem
     rev = args.revision or cfg.get("revision", project)
-    sweep = dict(cfg["sweep"])
+    overrides = {}
     for it in args.set:
         k, v = it.split("=", 1)
-        sweep[k] = [x for x in v.split(",") if x]
-    names = list(sweep)
+        overrides[k] = [x for x in v.split(",") if x]
+
+    # parameter sets = cartesian product of "sweep" (values replaced by --set)
+    #                + explicit "configs" list (filtered by --set values)
+    sweep = {k: [str(x) for x in v] for k, v in cfg.get("sweep", {}).items()}
+    for k, v in overrides.items():
+        if k in sweep or not cfg.get("configs"):
+            sweep[k] = v
+    param_sets = [dict(zip(sweep, c)) for c in itertools.product(*sweep.values())] if sweep else []
+    for c in cfg.get("configs", []):
+        c = {k: str(v) for k, v in c.items()}
+        if all(c.get(k) in v for k, v in overrides.items() if k in c) and c not in param_sets:
+            param_sets.append(c)
+    names = list(dict.fromkeys(k for ps in param_sets for k in ps))
     csv_path = pdir / cfg.get("results", "results/quartus_sweep.csv")
+    if args.dry_run:
+        for ps in param_sets:
+            print(";".join(f"{k}={v}" for k, v in ps.items()))
+        print(f"{len(param_sets)} configuration(s) for revision {rev}")
+        return 0
 
     q_sh, q_sta = quartus_exe("quartus_sh"), quartus_exe("quartus_sta")
     n_fail = 0
-    for combo in itertools.product(*[sweep[n] for n in names]):
-        params = dict(zip(names, map(str, combo)))
+    for params in param_sets:
         config = ";".join(f"{k}={v}" for k, v in params.items())
         tag = "_".join(f"{k}{v}" for k, v in params.items())
         rdir = pdir / "results" / "reports" / rev / tag

@@ -1,0 +1,24 @@
+{
+  "description": "Cost/timing sweep of the mixed-width shift-and-add multiplier (shift_and_add_mixed revision)",
+  "revision": "shift_and_add_mixed",
+  "results": "results/quartus_sweep_mixed.csv",
+  "sweep": {
+    "WA":        [8, 16, 32, 64, 128],
+    "WB":        [8, 16, 32, 64, 128],
+    "A_SIGNED":  [0],
+    "B_SIGNED":  [0],
+    "ARCH":      [1],
+    "AUTO_SWAP": [1]
+  },
+  "configs": [
+    {"WA": 8,  "WB": 16,  "A_SIGNED": 0, "B_SIGNED": 0, "ARCH": 1, "AUTO_SWAP": 0},
+    {"WA": 8,  "WB": 32,  "A_SIGNED": 0, "B_SIGNED": 0, "ARCH": 1, "AUTO_SWAP": 0},
+    {"WA": 8,  "WB": 64,  "A_SIGNED": 0, "B_SIGNED": 0, "ARCH": 1, "AUTO_SWAP": 0},
+    {"WA": 8,  "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "ARCH": 1, "AUTO_SWAP": 0},
+    {"WA": 16, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "ARCH": 1, "AUTO_SWAP": 0},
+    {"WA": 32, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "ARCH": 1, "AUTO_SWAP": 0},
+    {"WA": 32, "WB": 16,  "A_SIGNED": 1, "B_SIGNED": 1, "ARCH": 1, "AUTO_SWAP": 1},
+    {"WA": 32, "WB": 16,  "A_SIGNED": 1, "B_SIGNED": 0, "ARCH": 1, "AUTO_SWAP": 1},
+    {"WA": 32, "WB": 16,  "A_SIGNED": 0, "B_SIGNED": 1, "ARCH": 1, "AUTO_SWAP": 1}
+  ]
+}

@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Wed Dec  9 23:13:24 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : shift_and_add_mixed
+Top-level Entity Name : shift_and_add_mixed
+Family : Cyclone IV E
+Total logic elements : 4,158
+    Total combinational functions : 4,062
+    Dedicated logic registers : 192
+Total registers : 192
+Total pins : 1
+Total virtual pins : 192
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 0

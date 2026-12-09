@@ -13,6 +13,39 @@
         "SIGNED": [0, 1],
         "ARCH":   [0, 1]
       }
+    },
+    "tb_mult_mixed": {
+      "description": "mixed-width design: all 25 width pairs x 4 sign combinations (default arch)",
+      "sources": [
+        "../rtl/mult_shift_add_mixed_core.sv",
+        "../rtl/mult_shift_add_mixed.sv",
+        "tb/tb_mult_mixed.sv"
+      ],
+      "top": "tb_mult_mixed",
+      "sweep": {
+        "WA":       [8, 16, 32, 64, 128],
+        "WB":       [8, 16, 32, 64, 128],
+        "A_SIGNED": [0, 1],
+        "B_SIGNED": [0, 1]
+      }
+    },
+    "tb_mult_mixed_variants": {
+      "description": "mixed-width design: both architectures, with and without operand swap",
+      "sources": [
+        "../rtl/mult_shift_add_mixed_core.sv",
+        "../rtl/mult_shift_add_mixed.sv",
+        "tb/tb_mult_mixed.sv"
+      ],
+      "top": "tb_mult_mixed",
+      "sweep": {
+        "WA":         [8, 32, 128],
+        "WB":         [16, 64],
+        "A_SIGNED":   [0, 1],
+        "B_SIGNED":   [0, 1],
+        "ARCH":       [0, 1],
+        "AUTO_SWAP":  [0, 1],
+        "NUM_RANDOM": [1000]
+      }
     }
   }
 }
