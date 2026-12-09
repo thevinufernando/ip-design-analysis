@@ -1,0 +1,3 @@
+# Host-side Python tools (simulation runner, board bench, analysis)
+# Simulation runner and board tools use only the standard library.
+matplotlib>=3.8   # analysis plots (Step 10)

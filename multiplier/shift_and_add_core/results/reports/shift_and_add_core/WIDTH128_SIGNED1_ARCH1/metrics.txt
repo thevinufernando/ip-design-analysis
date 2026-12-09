@@ -1,0 +1,23 @@
+time_map_s=30.172
+time_fit_s=21.822
+error=ERROR: Error(s) found while running an executable. See report file(s) for error message(s). Message log indicates which executable was run last.
+
+status=fit_failed
+map_le_estimate=33023
+map_comb_functions=32767
+map_dsp9=0
+le_total=33024
+registers=512
+pins=1
+virtual_pins=512
+mem_bits=0
+dsp9=0
+plls=0
+le_comb_only=32512
+le_reg_only=256
+le_comb_reg=256
+lut4=0
+lut3=16256
+lut2=16512
+le_normal_mode=16512
+le_arith_mode=16256

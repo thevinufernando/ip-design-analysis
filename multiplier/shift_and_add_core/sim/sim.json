@@ -1,0 +1,18 @@
+{
+  "description": "Questa regression for the combinational shift-and-add multiplier",
+  "results": "../results/sim_summary.csv",
+  "testbenches": {
+    "tb_mult_comb": {
+      "sources": [
+        "../rtl/mult_shift_add_comb.sv",
+        "tb/tb_mult_comb.sv"
+      ],
+      "top": "tb_mult_comb",
+      "sweep": {
+        "WIDTH":  [8, 16, 32, 64, 128],
+        "SIGNED": [0, 1],
+        "ARCH":   [0, 1]
+      }
+    }
+  }
+}

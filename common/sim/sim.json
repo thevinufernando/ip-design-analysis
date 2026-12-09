@@ -1,0 +1,41 @@
+{
+  "description": "Questa regression for the shared on-board test harness (common/rtl/bench)",
+  "results": "results/sim_summary.csv",
+  "testbenches": {
+    "tb_bench_core": {
+      "sources": [
+        "../rtl/bench/bench_pkg.sv",
+        "../rtl/bench/bench_ram.sv",
+        "../rtl/bench/bench_core.sv",
+        "tb/tb_dut_model.sv",
+        "tb/tb_bench_core.sv"
+      ],
+      "top": "tb_bench_core",
+      "configs": [
+        {"OPW": 8,   "LATENCY": 0,  "II": 1,  "SIGNED": 0},
+        {"OPW": 8,   "LATENCY": 1,  "II": 1,  "SIGNED": 1},
+        {"OPW": 16,  "LATENCY": 16, "II": 16, "SIGNED": 1},
+        {"OPW": 32,  "LATENCY": 3,  "II": 1,  "SIGNED": 0},
+        {"OPW": 32,  "LATENCY": 33, "II": 33, "SIGNED": 1},
+        {"OPW": 64,  "LATENCY": 4,  "II": 2,  "SIGNED": 0},
+        {"OPW": 128, "LATENCY": 0,  "II": 1,  "SIGNED": 1},
+        {"OPW": 128, "LATENCY": 10, "II": 3,  "SIGNED": 0}
+      ]
+    },
+    "tb_jtag_bridge": {
+      "sources": [
+        "../rtl/bench/bench_pkg.sv",
+        "../rtl/bench/bench_ram.sv",
+        "../rtl/bench/bench_core.sv",
+        "../rtl/bench/jtag_reg_bridge.sv",
+        "tb/tb_dut_model.sv",
+        "tb/tb_jtag_bridge.sv"
+      ],
+      "top": "tb_jtag_bridge",
+      "configs": [
+        {"OPW": 32,  "LATENCY": 5, "II": 5, "SIGNED": 1},
+        {"OPW": 128, "LATENCY": 1, "II": 1, "SIGNED": 0}
+      ]
+    }
+  }
+}

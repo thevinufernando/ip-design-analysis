@@ -1,0 +1,10 @@
+{
+  "description": "Cost/timing sweep of the combinational shift-and-add multiplier (analysis revision)",
+  "revision": "shift_and_add_core",
+  "results": "results/quartus_sweep.csv",
+  "sweep": {
+    "WIDTH":  [8, 16, 32, 64, 128],
+    "SIGNED": [0, 1],
+    "ARCH":   [0, 1]
+  }
+}

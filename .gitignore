@@ -1,0 +1,32 @@
+# ---------------------------------------------------------------------------
+# Repository-wide ignores.
+# Quartus / Questa build artefacts are ignored by the .gitignore inside each
+# Quartus project folder (e.g. multiplier/shift_and_add_core/.gitignore).
+# ---------------------------------------------------------------------------
+
+# Claude Code session instructions (local only)
+CLAUDE.md
+.claude/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Questa runs started from a non-project folder (e.g. common/sim)
+**/sim/work/
+transcript
+*.wlf
+wlf*
+modelsim.ini
+*.vstf
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store
