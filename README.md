@@ -1,0 +1,1 @@
+Design, implementation, and analysis of digital circuits, focusing on performance evaluation, resource utilization, and hardware complexity.
