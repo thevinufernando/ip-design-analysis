@@ -1,0 +1,100 @@
+{
+  "name": "same_16x16_ss",
+  "config": {
+    "name": "same_16x16_ss",
+    "DESIGN": 0,
+    "WA": 16,
+    "WB": 16,
+    "A_SIGNED": 1,
+    "B_SIGNED": 1,
+    "ARCH": 1,
+    "AUTO_SWAP": 1,
+    "COMB_CYCLES": 2
+  },
+  "sof": "D:\\Projects\\ip_design_analysis\\multiplier\\shift_and_add_core\\output_files\\board\\same_16x16_ss.sof",
+  "timestamp": "2026-12-10T01:10:49",
+  "dut": {
+    "code": 1,
+    "variant": 6,
+    "a_signed": true,
+    "wa": 16,
+    "b_signed": true,
+    "wb": 16,
+    "param": 2,
+    "clk_hz": 50000000,
+    "vec_aw": 8,
+    "res_words": 1,
+    "opw_words": 1,
+    "version": 2,
+    "wp": 32
+  },
+  "status": "PASS",
+  "vectors_checked": 2257,
+  "errors": 0,
+  "error_samples": [],
+  "latency_cycles": 3,
+  "latency_ns": 60.0,
+  "ii_cycles": 3.0,
+  "expected_cycles": 3,
+  "ops_per_cycle": 0.3328998699609883,
+  "throughput_mops": 16.666666666666664,
+  "bursts": [
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 769,
+      "first_latency": 3,
+      "stall_cycles": 510
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 769,
+      "first_latency": 3,
+      "stall_cycles": 510
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 769,
+      "first_latency": 3,
+      "stall_cycles": 510
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 769,
+      "first_latency": 3,
+      "stall_cycles": 510
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 769,
+      "first_latency": 3,
+      "stall_cycles": 510
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 769,
+      "first_latency": 3,
+      "stall_cycles": 510
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 769,
+      "first_latency": 3,
+      "stall_cycles": 510
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 769,
+      "first_latency": 3,
+      "stall_cycles": 510
+    }
+  ],
+  "runtime_s": 11.9
+}

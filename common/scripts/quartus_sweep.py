@@ -51,7 +51,8 @@ METRIC_COLS = [
     "fmax_slow_85c_mhz", "fmax_slow_0c_mhz",
     "sta_slow_85c_fmax_mhz", "sta_slow_85c_data_delay_ns", "sta_slow_85c_logic_levels",
     "sta_slow_0c_fmax_mhz", "sta_fast_0c_fmax_mhz", "sta_fast_0c_data_delay_ns",
-    "time_map_s", "time_fit_s", "time_sta_s", "timestamp",
+    "sta_slow_85c_hold_slack_ns", "sta_fast_0c_hold_slack_ns", "worst_slack_ns",
+    "time_map_s", "time_fit_s", "time_sta_s", "time_asm_s", "timestamp",
 ]
 
 

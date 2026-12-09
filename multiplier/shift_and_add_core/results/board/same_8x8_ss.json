@@ -1,0 +1,100 @@
+{
+  "name": "same_8x8_ss",
+  "config": {
+    "name": "same_8x8_ss",
+    "DESIGN": 0,
+    "WA": 8,
+    "WB": 8,
+    "A_SIGNED": 1,
+    "B_SIGNED": 1,
+    "ARCH": 1,
+    "AUTO_SWAP": 1,
+    "COMB_CYCLES": 1
+  },
+  "sof": "D:\\Projects\\ip_design_analysis\\multiplier\\shift_and_add_core\\output_files\\board\\same_8x8_ss.sof",
+  "timestamp": "2026-12-10T01:10:25",
+  "dut": {
+    "code": 1,
+    "variant": 6,
+    "a_signed": true,
+    "wa": 8,
+    "b_signed": true,
+    "wb": 8,
+    "param": 1,
+    "clk_hz": 50000000,
+    "vec_aw": 8,
+    "res_words": 1,
+    "opw_words": 1,
+    "version": 2,
+    "wp": 16
+  },
+  "status": "PASS",
+  "vectors_checked": 2257,
+  "errors": 0,
+  "error_samples": [],
+  "latency_cycles": 2,
+  "latency_ns": 40.0,
+  "ii_cycles": 2.0,
+  "expected_cycles": 2,
+  "ops_per_cycle": 0.49902534113060426,
+  "throughput_mops": 25.0,
+  "bursts": [
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 513,
+      "first_latency": 2,
+      "stall_cycles": 255
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 513,
+      "first_latency": 2,
+      "stall_cycles": 255
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 513,
+      "first_latency": 2,
+      "stall_cycles": 255
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 513,
+      "first_latency": 2,
+      "stall_cycles": 255
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 513,
+      "first_latency": 2,
+      "stall_cycles": 255
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 513,
+      "first_latency": 2,
+      "stall_cycles": 255
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 513,
+      "first_latency": 2,
+      "stall_cycles": 255
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 513,
+      "first_latency": 2,
+      "stall_cycles": 255
+    }
+  ],
+  "runtime_s": 11.9
+}

@@ -46,6 +46,10 @@ foreach cond [get_available_operating_conditions] {
         puts $fh "sta_${tag}_from=[get_node_info -name [get_path_info $p -from]]"
         puts $fh "sta_${tag}_to=[get_node_info -name [get_path_info $p -to]]"
     }
+    # worst hold slack (a wrong multicycle -hold setting shows up here)
+    foreach_in_collection p [get_timing_paths -hold -npaths 1] {
+        puts $fh "sta_${tag}_hold_slack_ns=[get_path_info $p -slack]"
+    }
 }
 close $fh
 delete_timing_netlist

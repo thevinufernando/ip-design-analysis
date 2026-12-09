@@ -7,6 +7,7 @@
         "../rtl/bench/bench_pkg.sv",
         "../rtl/bench/bench_ram.sv",
         "../rtl/bench/bench_core.sv",
+        "../rtl/bench/comb_handshake.sv",
         "tb/tb_dut_model.sv",
         "tb/tb_bench_core.sv"
       ],
@@ -19,7 +20,11 @@
         {"OPW": 32,  "LATENCY": 33, "II": 33, "SIGNED": 1},
         {"OPW": 64,  "LATENCY": 4,  "II": 2,  "SIGNED": 0},
         {"OPW": 128, "LATENCY": 0,  "II": 1,  "SIGNED": 1},
-        {"OPW": 128, "LATENCY": 10, "II": 3,  "SIGNED": 0}
+        {"OPW": 128, "LATENCY": 10, "II": 3,  "SIGNED": 0},
+        {"OPW": 8,   "LATENCY": 2,  "II": 2,  "SIGNED": 0, "COMB_CYCLES": 1},
+        {"OPW": 32,  "LATENCY": 4,  "II": 4,  "SIGNED": 1, "COMB_CYCLES": 3},
+        {"OPW": 64,  "LATENCY": 7,  "II": 7,  "SIGNED": 0, "COMB_CYCLES": 6},
+        {"OPW": 128, "LATENCY": 9,  "II": 9,  "SIGNED": 1, "COMB_CYCLES": 8}
       ]
     },
     "tb_jtag_bridge": {

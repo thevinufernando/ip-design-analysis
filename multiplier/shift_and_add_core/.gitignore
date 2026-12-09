@@ -42,3 +42,6 @@ modelsim.ini
 
 # Raw tool logs kept next to the committed summaries (regenerable, large)
 results/reports/**/*.log
+
+# Per-build constraints written by common/scripts/build_board.py
+constraints/generated/

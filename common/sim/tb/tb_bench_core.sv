@@ -7,6 +7,8 @@
 //   3. bursts (NVEC vectors and a full-depth burst): every result, and
 //      BURST_CYC == (N-1)*II + LATENCY + 1, FIRST_LAT, STALL_CYC
 //   4. (LATENCY >= 8) watchdog timeout, spurious-output flag, DUT soft reset
+// COMB_CYCLES > 0 replaces the model by comb_handshake + a behavioural
+// combinational multiplier; LATENCY and II must then be COMB_CYCLES + 1.
 // ============================================================================
 `timescale 1ns / 1ps
 
@@ -18,6 +20,7 @@ module tb_bench_core;
     parameter int II      = 1;
     parameter bit SIGNED  = 1'b0;
     parameter int NVEC    = 37;
+    parameter int COMB_CYCLES = 0;   // >0: DUT = comb_handshake + comb multiplier
     parameter int SEED    = 1;
 
     localparam int RESW      = 2 * OPW;
@@ -53,13 +56,29 @@ module tb_bench_core;
         .dut_res(res), .busy(busy), .done(done), .error(error)
     );
 
-    tb_dut_model #(
-        .OPW(OPW), .RESW(RESW), .LATENCY(LATENCY), .II(II), .SIGNED(SIGNED)
-    ) u_model (
-        .clk(clk), .rst(rst | dut_rst),
-        .in_valid(in_valid), .in_ready(in_ready), .a(a), .b(b),
-        .out_valid(out_valid), .out_ready(out_ready), .res(res)
-    );
+    generate
+        if (COMB_CYCLES == 0) begin : g_model
+            tb_dut_model #(
+                .OPW(OPW), .RESW(RESW), .LATENCY(LATENCY), .II(II), .SIGNED(SIGNED)
+            ) u_model (
+                .clk(clk), .rst(rst | dut_rst),
+                .in_valid(in_valid), .in_ready(in_ready), .a(a), .b(b),
+                .out_valid(out_valid), .out_ready(out_ready), .res(res)
+            );
+        end else begin : g_comb
+            logic [OPW-1:0]  core_a, core_b;
+            logic [RESW-1:0] core_p;
+            comb_handshake #(
+                .WA(OPW), .WB(OPW), .WP(RESW), .COMB_CYCLES(COMB_CYCLES)
+            ) u_hs (
+                .clk(clk), .rst(rst | dut_rst),
+                .in_valid(in_valid), .in_ready(in_ready), .a(a), .b(b),
+                .out_valid(out_valid), .out_ready(out_ready), .p(res),
+                .core_a(core_a), .core_b(core_b), .core_p(core_p)
+            );
+            assign core_p = golden(core_a, core_b);  // behavioural comb core
+        end
+    endgenerate
 
     // ------------------------------------------------------------ helpers
     int unsigned n_checks = 0, n_errors = 0;
@@ -189,6 +208,7 @@ module tb_bench_core;
         bus_read(A_DUT_INFO, d); expect_eq("DUT_INFO", d, {DUT_MULTIPLIER, 8'h5A, SIGNED, 6'd0, 9'(OPW)});
         bus_read(A_CLK_HZ, d);   expect_eq("CLK_HZ", d, 50_000_000);
         bus_read(A_CAPS, d);     expect_eq("CAPS", d, {8'(VEC_AW), 8'(RES_WORDS), 8'(OPW_WORDS), BENCH_VERSION});
+        bus_read(A_DUT_INFO2, d); expect_eq("DUT_INFO2", d, {8'd0, 8'h00, SIGNED, 6'd0, 9'(OPW)});
         bus_write(A_SCRATCH, 32'hCAFE_F00D);
         bus_read(A_SCRATCH, d);  expect_eq("SCRATCH", d, 32'hCAFE_F00D);
 

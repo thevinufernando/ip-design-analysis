@@ -16,7 +16,7 @@
 package bench_pkg;
 
     localparam logic [31:0] BENCH_MAGIC   = 32'hBE7C_0001;  // "bench v1"
-    localparam logic [7:0]  BENCH_VERSION = 8'd1;
+    localparam logic [7:0]  BENCH_VERSION = 8'd2;  // v2: DUT_INFO2
 
     // DUT class codes reported in DUT_INFO[31:24]
     localparam logic [7:0] DUT_MULTIPLIER = 8'h01;
@@ -25,7 +25,7 @@ package bench_pkg;
 
     // ---------------------------------------------------------- registers
     localparam logic [15:0] A_ID          = 16'h0000;  // R  BENCH_MAGIC
-    localparam logic [15:0] A_DUT_INFO    = 16'h0001;  // R  [31:24]code [23:16]variant [15]signed [8:0]width
+    localparam logic [15:0] A_DUT_INFO    = 16'h0001;  // R  [31:24]code [23:16]variant [15]A signed [8:0]A width
     localparam logic [15:0] A_CLK_HZ      = 16'h0002;  // R  bench/DUT clock frequency in Hz
     localparam logic [15:0] A_CAPS        = 16'h0003;  // R  [31:24]VEC_AW [23:16]RES_WORDS [15:8]OPW_WORDS [7:0]version
     localparam logic [15:0] A_CTRL        = 16'h0004;  // W  bit0 start single, bit1 start burst,
@@ -40,6 +40,8 @@ package bench_pkg;
     localparam logic [15:0] A_STALL_CYC   = 16'h000B;  // R  burst: cycles with in_valid && !in_ready
     localparam logic [15:0] A_FREE_CNT    = 16'h000C;  // R  free-running cycle counter
     localparam logic [15:0] A_SCRATCH     = 16'h000D;  // RW link test register
+    localparam logic [15:0] A_DUT_INFO2   = 16'h000E;  // R  [23:16]DUT_PARAM (design specific, e.g. COMB_CYCLES)
+                                                       //    [15] operand-B signed  [8:0] operand-B width
     localparam logic [15:0] A_OP_A        = 16'h0010;  // RW 0x10..0x13 operand A (single op)
     localparam logic [15:0] A_OP_B        = 16'h0014;  // RW 0x14..0x17 operand B (single op)
     localparam logic [15:0] A_RESULT      = 16'h0018;  // R  0x18..0x1F result     (single op)

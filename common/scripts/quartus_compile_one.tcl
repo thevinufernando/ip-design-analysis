@@ -4,7 +4,8 @@
 # ----------------------------------------------------------------------------
 # Normally called by quartus_sweep.py:
 #   quartus_sh -t quartus_compile_one.tcl <proj_dir> <project> <revision>
-#                 <metrics_file> [NAME=VALUE ...]
+#                 <metrics_file> [NAME=VALUE ...] [+asm]
+# "+asm" also runs the Assembler (needed for a programming file, .sof).
 #
 # Flow: set top-level parameters -> Analysis&Synthesis -> Fitter -> Timing
 # Analyzer.  Parameters are removed from the .qsf again afterwards so the
@@ -16,7 +17,11 @@ package require ::quartus::flow
 package require ::quartus::report
 
 lassign $quartus(args) proj_dir proj rev metrics_file
-set params [lrange $quartus(args) 4 end]
+set params {}
+set do_asm 0
+foreach arg [lrange $quartus(args) 4 end] {
+    if {$arg eq "+asm"} { set do_asm 1 } else { lappend params $arg }
+}
 
 cd $proj_dir
 project_open $proj -revision $rev
@@ -50,6 +55,11 @@ if {$status eq "ok"} {
     lassign [run_tool sta] rc dt err
     dict set m time_sta_s $dt
     if {$rc} { set status sta_failed; dict set m error [string range $err 0 200] }
+}
+if {$status eq "ok" && $do_asm} {
+    lassign [run_tool asm] rc dt err
+    dict set m time_asm_s $dt
+    if {$rc} { set status asm_failed; dict set m error [string range $err 0 200] }
 }
 dict set m status $status
 

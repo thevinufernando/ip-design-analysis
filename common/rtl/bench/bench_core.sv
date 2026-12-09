@@ -25,8 +25,11 @@ module bench_core
     parameter int          CLK_HZ     = 50_000_000,  // reported to the host
     parameter logic [7:0]  DUT_CODE   = DUT_MULTIPLIER,
     parameter logic [7:0]  VARIANT    = 8'h00,       // design variant id (project specific)
-    parameter bit          DUT_SIGNED = 1'b0,
-    parameter int          DUT_WIDTH  = OPW          // reported operand width
+    parameter bit          DUT_SIGNED = 1'b0,        // operand A signed (reported)
+    parameter int          DUT_WIDTH  = OPW,         // operand A width  (reported)
+    parameter bit          DUT_SIGNED_B = DUT_SIGNED,// operand B signed (reported)
+    parameter int          DUT_WIDTH_B  = DUT_WIDTH, // operand B width  (reported)
+    parameter logic [7:0]  DUT_PARAM  = 8'h00        // design specific value (reported)
 ) (
     input  logic            clk,
     input  logic            rst,          // synchronous, active high
@@ -325,6 +328,7 @@ module bench_core
             A_STALL_CYC: reg_q <= stall_cyc;
             A_FREE_CNT:  reg_q <= free_cnt;
             A_SCRATCH:   reg_q <= scratch;
+            A_DUT_INFO2: reg_q <= {8'd0, DUT_PARAM, DUT_SIGNED_B, 6'd0, 9'(DUT_WIDTH_B)};
             default: begin
                 if (bus_addr[15:2] == A_OP_A[15:2] && bus_addr[1:0] < OPW_WORDS)
                     reg_q <= a_reg[bus_addr[1:0]*32+:32];
