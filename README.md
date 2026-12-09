@@ -1,12 +1,107 @@
-Design, implementation, and analysis of digital circuits, focusing on performance evaluation, resource utilization, and hardware complexity.
+# IP Design Analysis
 
-Target: Terasic DE0-Nano (Cyclone IV E EP4CE22F17C6N) · Quartus Prime Lite 25.1std · Questa Altera Starter · SystemVerilog
+Design, verification and evaluation of arithmetic IP blocks on an FPGA. Each operation is
+implemented with several architectures, and every design is compared on **performance**
+(latency, throughput, maximum clock frequency) and **cost** (logic elements, registers,
+memory), measured in simulation, in static timing analysis **and on real hardware**.
+A software implementation using only basic instructions on a soft CPU serves as the baseline.
 
-| Folder | Contents |
-|---|---|
-| `common/` | Shared on-FPGA test bench (Virtual-JTAG link, latency/throughput counters), constraints, simulation and Quartus sweep scripts |
-| `multiplier/shift_and_add_core/` | Combinational shift-and-add multiplier (LSHIFT / RSHIFT architectures, signed & unsigned, 8–128 bit) |
-| `multiplier/sequential_multiplier/` | Sequential (multi-cycle) shift-and-add multipliers |
-| `divider/`, `matrix_multiplier/` | Upcoming IP blocks |
+| IP block | Configurations | Status |
+|---|---|---|
+| Integer multiplier | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned | in progress |
+| Integer divider | 8 / 16 / 32 / 64 / 128-bit | planned |
+| Matrix multiplier | 3×3, 5×5, 7×7 | planned |
 
-Each Quartus project keeps its committed results (simulation summary, resource/timing sweep, board measurements) in `results/`.
+**Target:** Terasic DE0-Nano — Intel/Altera Cyclone IV E `EP4CE22F17C6N` (22,320 LEs, 50 MHz)
+**HDL:** SystemVerilog
+
+## Designs
+
+| Design | Location | Description | Verified |
+|---|---|---|---|
+| Shift-and-add, combinational (W×W) | `multiplier/shift_and_add_core` | Fully unrolled shift-and-add multiplier; LSHIFT (2W-bit adders) and RSHIFT/array (W+1-bit adders) architectures; two's-complement signed mode | Simulation, Quartus sweep 8–128 bit, board 8–64 bit |
+| Shift-and-add, combinational, mixed width (WA×WB) | `multiplier/shift_and_add_core` (revision `shift_and_add_mixed`) | Different operand widths, per-operand signedness (U×U, S×S, S×U, U×S), optional operand swap so the narrower operand drives the adder chain | Simulation, Quartus sweep, board |
+
+Results of each design are kept in its `results/` folder (simulation summary, resource/timing
+sweeps, board measurements).
+
+## Repository structure
+
+```
+ip_design_analysis/
+├── common/                      Shared infrastructure for all IP blocks
+│   ├── rtl/bench/               On-FPGA test bench: register file, vector RAMs, latency/throughput
+│   │                            counters, Virtual-JTAG bridge, combinational-core wrapper
+│   ├── rtl/board/               Board helpers (reset synchroniser)
+│   ├── constraints/             DE0-Nano pin assignments, common timing constraints
+│   ├── host/                    PC side: JTAG server (quartus_stp), Python link and test runner
+│   ├── scripts/                 Simulation runner, Quartus sweep, board build and programming
+│   └── sim/                     Testbenches of the shared bench
+├── multiplier/
+│   ├── shift_and_add_core/      Quartus project (combinational shift-and-add multipliers)
+│   └── sequential_multiplier/   Quartus project (multi-cycle multipliers, upcoming)
+├── divider/                     (planned)
+├── matrix_multiplier/           (planned)
+└── docs/                        Diagrams and reference material
+```
+
+Each Quartus project follows the same layout:
+
+```
+<project>/
+├── rtl/            Design RTL
+├── board/          Board top level (DUT + on-FPGA bench)
+├── constraints/    Timing constraints (SDC)
+├── sim/            sim.json (regression definition) and tb/ testbenches
+├── scripts/        setup_project.tcl, sweep*.json, board.json
+└── results/        Committed results: CSV summaries, JSON board reports, timing/fit summaries
+```
+
+Revisions inside a project: **analysis** revisions place the design between registers with
+virtual pins to measure its own cost and Fmax; the **board** revision adds the test bench and
+connects to the PC over the on-board USB-Blaster (JTAG).
+
+## Requirements
+
+- Quartus Prime Lite 25.1std (Cyclone IV E device support)
+- Questa – Altera FPGA Starter Edition (with a valid license, `LM_LICENSE_FILE`)
+- Python 3.10+ (standard library; `matplotlib` for analysis plots — `pip install -r requirements.txt`)
+- Terasic DE0-Nano board with USB-Blaster driver installed (for on-board tests)
+
+The scripts look for Quartus in `D:\Quartus_Prime_Lite\quartus`; set `QUARTUS_ROOTDIR` to
+use another location. Questa (`vlog`, `vsim`) must be on `PATH`.
+
+## Building and running
+
+All commands run from the repository root. `quartus_sh` is in `<Quartus>/quartus/bin64`
+(add it to `PATH` or call it with its full path); the Python scripts locate Quartus themselves.
+
+**1. Create / refresh the Quartus project assignments**
+```bash
+quartus_sh -t multiplier/shift_and_add_core/scripts/setup_project.tcl
+```
+
+**2. Simulate** (all parameter combinations in `sim/sim.json`, self-checking)
+```bash
+python common/scripts/run_questa.py multiplier/shift_and_add_core/sim
+python common/scripts/run_questa.py common/sim                       # test bench
+```
+
+**3. Cost and timing sweep** (compiles each configuration, writes `results/quartus_sweep*.csv`)
+```bash
+python common/scripts/quartus_sweep.py multiplier/shift_and_add_core --set WIDTH=8,16,32
+python common/scripts/quartus_sweep.py multiplier/shift_and_add_core --config scripts/sweep_mixed.json
+```
+
+**4. Build and test on the board** (DE0-Nano connected via USB)
+```bash
+python common/scripts/build_board.py multiplier/shift_and_add_core            # one .sof per config
+python common/host/bench.py multiplier/shift_and_add_core                     # program + test + measure
+```
+The on-board test programs each configuration, checks every result against a Python
+reference model, and reports latency, initiation interval and throughput
+(`results/board_results.csv`).
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
