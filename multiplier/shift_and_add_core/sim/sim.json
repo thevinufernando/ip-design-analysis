@@ -4,7 +4,7 @@
   "testbenches": {
     "tb_mult_comb": {
       "sources": [
-        "../rtl/mult_shift_add_comb.sv",
+        "../rtl/same_width/mult_shift_add_comb.sv",
         "tb/tb_mult_comb.sv"
       ],
       "top": "tb_mult_comb",
@@ -17,8 +17,8 @@
     "tb_mult_mixed": {
       "description": "mixed-width design: all 25 width pairs x 4 sign combinations (default arch)",
       "sources": [
-        "../rtl/mult_shift_add_mixed_core.sv",
-        "../rtl/mult_shift_add_mixed.sv",
+        "../rtl/mixed_width/mult_shift_add_mixed_core.sv",
+        "../rtl/mixed_width/mult_shift_add_mixed.sv",
         "tb/tb_mult_mixed.sv"
       ],
       "top": "tb_mult_mixed",
@@ -32,8 +32,8 @@
     "tb_mult_mixed_variants": {
       "description": "mixed-width design: both architectures, with and without operand swap",
       "sources": [
-        "../rtl/mult_shift_add_mixed_core.sv",
-        "../rtl/mult_shift_add_mixed.sv",
+        "../rtl/mixed_width/mult_shift_add_mixed_core.sv",
+        "../rtl/mixed_width/mult_shift_add_mixed.sv",
         "tb/tb_mult_mixed.sv"
       ],
       "top": "tb_mult_mixed",

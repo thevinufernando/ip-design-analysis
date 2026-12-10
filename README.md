@@ -49,7 +49,7 @@ Each Quartus project follows the same layout:
 
 ```
 <project>/
-├── rtl/            Design RTL
+├── rtl/            Design RTL, one sub-folder per design (e.g. same_width/, mixed_width/)
 ├── board/          Board top level (DUT + on-FPGA bench)
 ├── constraints/    Timing constraints (SDC)
 ├── sim/            sim.json (regression definition) and tb/ testbenches

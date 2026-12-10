@@ -49,8 +49,8 @@ if {[project_exists $proj]} {
     project_new $proj -revision $main_rev
 }
 common_assignments shift_and_add_core
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/mult_shift_add_comb.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/shift_and_add_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/same_width/mult_shift_add_comb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/same_width/shift_and_add_core.sv
 set_global_assignment -name SDC_FILE           constraints/shift_and_add_core.sdc
 virtual_buses {a b p}
 export_assignments
@@ -63,9 +63,9 @@ if {![revision_exists $rev]} {
 }
 set_current_revision $rev
 common_assignments shift_and_add_mixed
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/mult_shift_add_mixed_core.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/mult_shift_add_mixed.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/shift_and_add_mixed.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mixed_width/mult_shift_add_mixed_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mixed_width/mult_shift_add_mixed.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mixed_width/shift_and_add_mixed.sv
 set_global_assignment -name SDC_FILE           constraints/shift_and_add_core.sdc
 virtual_buses {a b p}
 export_assignments
@@ -90,9 +90,9 @@ foreach f {
 } {
     set_global_assignment -name SYSTEMVERILOG_FILE $repo/$f
 }
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/mult_shift_add_comb.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/mult_shift_add_mixed_core.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/mult_shift_add_mixed.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/same_width/mult_shift_add_comb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mixed_width/mult_shift_add_mixed_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mixed_width/mult_shift_add_mixed.sv
 set_global_assignment -name SYSTEMVERILOG_FILE board/shift_and_add_board_top.sv
 # clocks first, then the per-build multicycle constraint (generated)
 set_global_assignment -name SDC_FILE $repo/common/constraints/bench_board.sdc

@@ -60,19 +60,6 @@ set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
 set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
 set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
-set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/bench_pkg.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/bench_ram.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/bench_core.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/jtag_reg_bridge.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/vjtag_bridge.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/comb_handshake.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/board/reset_sync.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/mult_shift_add_comb.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/mult_shift_add_mixed_core.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/mult_shift_add_mixed.sv
-set_global_assignment -name SYSTEMVERILOG_FILE board/shift_and_add_board_top.sv
-set_global_assignment -name SDC_FILE ../../common/constraints/bench_board.sdc
-set_global_assignment -name SDC_FILE constraints/generated/board_params.sdc
 set_location_assignment PIN_R8 -to CLOCK_50
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to CLOCK_50
 set_location_assignment PIN_J15 -to KEY[0]
@@ -105,3 +92,16 @@ set_location_assignment PIN_M15 -to SW[3]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[3]
 set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED"
 set_global_assignment -name CYCLONEII_RESERVE_NCEO_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/bench_pkg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/bench_ram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/bench_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/jtag_reg_bridge.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/vjtag_bridge.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/comb_handshake.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/board/reset_sync.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/same_width/mult_shift_add_comb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mixed_width/mult_shift_add_mixed_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/mixed_width/mult_shift_add_mixed.sv
+set_global_assignment -name SYSTEMVERILOG_FILE board/shift_and_add_board_top.sv
+set_global_assignment -name SDC_FILE ../../common/constraints/bench_board.sdc
+set_global_assignment -name SDC_FILE constraints/generated/board_params.sdc
