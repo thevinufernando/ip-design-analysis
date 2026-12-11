@@ -41,6 +41,22 @@
         {"OPW": 32,  "LATENCY": 5, "II": 5, "SIGNED": 1},
         {"OPW": 128, "LATENCY": 1, "II": 1, "SIGNED": 0}
       ]
+    },
+    "tb_delay_probe": {
+      "description": "delay probe + real altpll dynamic-phase model; behavioural core with known delay",
+      "sources": [
+        "../rtl/board/pll_dynphase.sv",
+        "../rtl/bench/pll_phase_ctrl.sv",
+        "../rtl/bench/comb_delay_probe.sv",
+        "tb/tb_delay_probe.sv"
+      ],
+      "libs": ["altera_mf_ver"],
+      "top": "tb_delay_probe",
+      "configs": [
+        {"WA": 16, "WB": 16, "CORE_DELAY_PS": 37000},
+        {"WA": 8,  "WB": 8,  "CORE_DELAY_PS": 9300},
+        {"WA": 32, "WB": 32, "CORE_DELAY_PS": 101000, "SWEEP_STEP": 32}
+      ]
     }
   }
 }

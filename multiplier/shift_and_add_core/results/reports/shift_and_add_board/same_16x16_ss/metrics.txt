@@ -1,7 +1,7 @@
-time_map_s=50.387
-time_fit_s=24.971
-time_sta_s=3.641
-time_asm_s=2.968
+time_map_s=77.436
+time_fit_s=19.788
+time_sta_s=6.23
+time_asm_s=5.369
 status=ok
 map_le_estimate=1986
 map_comb_functions=1807

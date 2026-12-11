@@ -1,0 +1,161 @@
+------------------------------------------------------------
+Timing Analyzer Summary
+------------------------------------------------------------
+
+Type  : Slow 1200mV 85C Model Setup 'CLOCK_50'
+Slack : 6.071
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Setup 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[0]'
+Slack : 15.197
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Setup 'altera_reserved_tck'
+Slack : 45.695
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Setup 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[1]'
+Slack : 58.550
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Hold 'CLOCK_50'
+Slack : 0.302
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Hold 'altera_reserved_tck'
+Slack : 0.358
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Hold 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[0]'
+Slack : 2.188
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Recovery 'altera_reserved_tck'
+Slack : 97.781
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Removal 'altera_reserved_tck'
+Slack : 1.225
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'CLOCK_50'
+Slack : 8.778
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'altera_reserved_tck'
+Slack : 49.541
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[0]'
+Slack : 79.746
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[1]'
+Slack : 79.746
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'CLOCK_50'
+Slack : 6.470
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[0]'
+Slack : 15.707
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'altera_reserved_tck'
+Slack : 46.228
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[1]'
+Slack : 69.955
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Hold 'CLOCK_50'
+Slack : 0.296
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Hold 'altera_reserved_tck'
+Slack : 0.311
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Hold 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[0]'
+Slack : 1.910
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Recovery 'altera_reserved_tck'
+Slack : 97.985
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Removal 'altera_reserved_tck'
+Slack : 1.113
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'CLOCK_50'
+Slack : 8.781
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'altera_reserved_tck'
+Slack : 49.500
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[0]'
+Slack : 79.742
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[1]'
+Slack : 79.743
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Setup 'CLOCK_50'
+Slack : 8.073
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Setup 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[0]'
+Slack : 17.052
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Setup 'altera_reserved_tck'
+Slack : 47.814
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Setup 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[1]'
+Slack : 101.902
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Hold 'CLOCK_50'
+Slack : 0.142
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Hold 'altera_reserved_tck'
+Slack : 0.187
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Hold 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[0]'
+Slack : 1.228
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Recovery 'altera_reserved_tck'
+Slack : 98.666
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Removal 'altera_reserved_tck'
+Slack : 0.677
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'CLOCK_50'
+Slack : 8.449
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'altera_reserved_tck'
+Slack : 49.311
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[0]'
+Slack : 79.780
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'g_probe.u_dpll|u_pll|auto_generated|pll1|clk[1]'
+Slack : 79.780
+TNS   : 0.000
+
+------------------------------------------------------------

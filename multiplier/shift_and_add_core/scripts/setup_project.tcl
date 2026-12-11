@@ -86,6 +86,9 @@ foreach f {
     common/rtl/bench/jtag_reg_bridge.sv
     common/rtl/bench/vjtag_bridge.sv
     common/rtl/bench/comb_handshake.sv
+    common/rtl/bench/pll_phase_ctrl.sv
+    common/rtl/bench/comb_delay_probe.sv
+    common/rtl/board/pll_dynphase.sv
     common/rtl/board/reset_sync.sv
 } {
     set_global_assignment -name SYSTEMVERILOG_FILE $repo/$f

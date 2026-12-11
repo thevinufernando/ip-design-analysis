@@ -98,6 +98,9 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/bench_core
 set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/jtag_reg_bridge.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/vjtag_bridge.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/comb_handshake.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/pll_phase_ctrl.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/bench/comb_delay_probe.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/board/pll_dynphase.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../common/rtl/board/reset_sync.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/same_width/mult_shift_add_comb.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/mixed_width/mult_shift_add_mixed_core.sv

@@ -291,9 +291,14 @@ def main() -> int:
         wanted = {x.strip() for x in args.only.split(",")}
         configs = [c for c in configs if c["name"] in wanted]
     n_fail = 0
+    if not args.only:   # delay-probe builds are measured by delay_sweep.py
+        configs = [c for c in configs if not c.get("PROBE")]
     for cfg in configs:
         sof = pdir / "output_files" / "board" / f"{cfg['name']}.sof"
         print(f"=== {cfg['name']}")
+        if cfg.get("PROBE"):
+            print("  SKIP: delay-probe build, use common/host/delay_sweep.py")
+            continue
         if not sof.exists():
             print(f"  SKIP: {sof.name} not built (run common/scripts/build_board.py)")
             continue

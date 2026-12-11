@@ -11,6 +11,7 @@ Each simulation folder contains a ``sim.json`` describing its testbenches:
           "sources": ["../rtl/x.sv", "tb/tb_name.sv"], # relative to sim dir
           "top": "tb_name",
           "defines": {"FOO": 1},                       # optional +define+
+          "libs": ["altera_mf_ver"],                   # optional extra vsim -L libraries
           "sweep": {"WIDTH": [8, 16], "SIGNED": [0, 1]} # -G overrides
         }
       }
@@ -140,7 +141,8 @@ def main() -> int:
             gen = [f"-G{k}={v}" for k, v in params.items()]
             t0 = time.time()
             try:
-                rc, out = run(["vsim", "-c", "-quiet", "-L", lib, *gen, f"{lib}.{tb['top']}",
+                extra_libs = [x for l in tb.get("libs", []) for x in ("-L", l)]
+                rc, out = run(["vsim", "-c", "-quiet", "-L", lib, *extra_libs, *gen, f"{lib}.{tb['top']}",
                                "-do", "run -all; quit -f"],
                               cwd=work, log=logs / f"{tb_name}_{tag}.log", timeout=args.timeout)
             except subprocess.TimeoutExpired:

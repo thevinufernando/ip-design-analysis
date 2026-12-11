@@ -19,11 +19,17 @@ A software implementation using only basic instructions on a soft CPU serves as 
 
 | Design | Location | Description | Verified |
 |---|---|---|---|
-| Shift-and-add, combinational (W×W) | `multiplier/shift_and_add_core` | Fully unrolled shift-and-add multiplier; LSHIFT (2W-bit adders) and RSHIFT/array (W+1-bit adders) architectures; two's-complement signed mode | Simulation, Quartus sweep 8–128 bit, board 8–64 bit |
-| Shift-and-add, combinational, mixed width (WA×WB) | `multiplier/shift_and_add_core` (revision `shift_and_add_mixed`) | Different operand widths, per-operand signedness (U×U, S×S, S×U, U×S), optional operand swap so the narrower operand drives the adder chain | Simulation, Quartus sweep, board |
+| Shift-and-add, combinational (W×W) | `multiplier/shift_and_add_core` (`rtl/same_width`) | Fully unrolled shift-and-add multiplier; LSHIFT (2W-bit adders) and RSHIFT/array (W+1-bit adders) architectures; two's-complement signed mode | Simulation, Quartus sweep 8–128 bit, board 8–64 bit, measured delay |
+| Shift-and-add, combinational, mixed width (WA×WB) | `multiplier/shift_and_add_core` (`rtl/mixed_width`, revision `shift_and_add_mixed`) | Different operand widths, per-operand signedness (U×U, S×S, S×U, U×S), optional operand swap so the narrower operand drives the adder chain | Simulation, Quartus sweep, board, measured delay |
 
 Results of each design are kept in its `results/` folder (simulation summary, resource/timing
-sweeps, board measurements).
+sweeps, board measurements, measured propagation delays).
+
+**Hardware delay measurement.** Combinational designs can also be built with a delay probe: a PLL
+generates a launch clock and a capture clock whose phase is shifted at runtime in 156 ps steps.
+Sweeping the capture time finds the smallest window in which every result is already correct —
+the real propagation delay of the design on the chip, compared with the Timing Analyzer's
+prediction for the same placement.
 
 ## Repository structure
 
@@ -32,7 +38,7 @@ ip_design_analysis/
 ├── common/                      Shared infrastructure for all IP blocks
 │   ├── rtl/bench/               On-FPGA test bench: register file, vector RAMs, latency/throughput
 │   │                            counters, Virtual-JTAG bridge, combinational-core wrapper
-│   ├── rtl/board/               Board helpers (reset synchroniser)
+│   ├── rtl/board/               Board helpers (reset synchroniser, dynamic-phase PLL)
 │   ├── constraints/             DE0-Nano pin assignments, common timing constraints
 │   ├── host/                    PC side: JTAG server (quartus_stp), Python link and test runner
 │   ├── scripts/                 Simulation runner, Quartus sweep, board build and programming
@@ -101,6 +107,12 @@ python common/host/bench.py multiplier/shift_and_add_core                     # 
 The on-board test programs each configuration, checks every result against a Python
 reference model, and reports latency, initiation interval and throughput
 (`results/board_results.csv`).
+
+**5. Measure real propagation delays on the board** (configurations with `PROBE=1` in `board.json`)
+```bash
+python common/scripts/build_board.py multiplier/shift_and_add_core --only probe_16x16_uu
+python common/host/delay_sweep.py multiplier/shift_and_add_core                # -> results/delay_results.csv
+```
 
 ## License
 
