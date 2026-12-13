@@ -1,0 +1,16 @@
+Fitter Status : Successful - Sun Dec 13 14:38:29 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : sequential_board
+Top-level Entity Name : sequential_board_top
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 1,637 / 22,320 ( 7 % )
+    Total combinational functions : 1,551 / 22,320 ( 7 % )
+    Dedicated logic registers : 1,037 / 22,320 ( 5 % )
+Total registers : 1037
+Total pins : 11 / 154 ( 7 % )
+Total virtual pins : 0
+Total memory bits : 32,768 / 608,256 ( 5 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )

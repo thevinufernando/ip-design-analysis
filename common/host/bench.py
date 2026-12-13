@@ -216,8 +216,14 @@ def run_config(pdir: Path, cfg: dict, args, link_factory) -> dict:
     expect = None
     if "COMB_CYCLES" in cfg:  # comb_handshake: L = II = COMB_CYCLES + 1
         expect = int(cfg["COMB_CYCLES"]) + 1
-        if lats != {expect} or (ii is not None and abs(ii - expect) > 1e-9):
-            br.errors.append(f"timing: latency {sorted(lats)} / II {ii} != expected {expect}")
+    elif "EXPECT_L" in cfg:   # explicit expectation (e.g. sequential designs)
+        expect = int(cfg["EXPECT_L"])
+        if dut.param and dut.param != expect:
+            br.errors.append(f"DUT reports latency {dut.param}, board.json expects {expect}")
+    if expect is not None:
+        exp_ii = int(cfg.get("EXPECT_II", expect))
+        if lats != {expect} or (ii is not None and abs(ii - exp_ii) > 1e-9):
+            br.errors.append(f"timing: latency {sorted(lats)} / II {ii} != expected {expect} / {exp_ii}")
     if any(b["status"] & (R.ST_TIMEOUT | R.ST_SPURIOUS) for b in bursts):
         br.errors.append("burst: timeout/spurious flag")
     status = "PASS" if not br.errors else "FAIL"

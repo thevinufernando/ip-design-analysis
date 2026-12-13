@@ -1,0 +1,60 @@
+{
+  "description": "Questa regression for the sequential shift-and-add multipliers (v1 textbook, v2 single adder, v3 radix 2^k)",
+  "results": "../results/sim_summary.csv",
+  "testbenches": {
+    "tb_seq_v1_v2": {
+      "description": "v1 and v2: 9 width pairs x 4 sign combinations",
+      "sources": [
+        "../rtl/v1_textbook/seq_mult_v1.sv",
+        "../rtl/v2_single_adder/seq_mult_v2.sv",
+        "../rtl/v3_radix/seq_mult_radix.sv",
+        "../rtl/sequential_multiplier.sv",
+        "tb/tb_seq_mult.sv"
+      ],
+      "top": "tb_seq_mult",
+      "sweep": {
+        "VARIANT":  [1, 2],
+        "WA":       [8, 32, 128],
+        "WB":       [8, 32, 128],
+        "A_SIGNED": [0, 1],
+        "B_SIGNED": [0, 1]
+      }
+    },
+    "tb_seq_radix": {
+      "description": "v3 radix 2^k: k = 1, 2, 4, 8 over width pairs, unsigned and signed",
+      "sources": [
+        "../rtl/v1_textbook/seq_mult_v1.sv",
+        "../rtl/v2_single_adder/seq_mult_v2.sv",
+        "../rtl/v3_radix/seq_mult_radix.sv",
+        "../rtl/sequential_multiplier.sv",
+        "tb/tb_seq_mult.sv"
+      ],
+      "top": "tb_seq_mult",
+      "sweep": {
+        "VARIANT":        [3],
+        "BITS_PER_CYCLE": [1, 2, 4, 8],
+        "WA":             [8, 16, 64],
+        "WB":             [8, 32, 128],
+        "A_SIGNED":       [0, 1],
+        "B_SIGNED":       [0, 1]
+      }
+    },
+    "tb_seq_noswap": {
+      "description": "operand swap disabled (multiplier = b even when wider)",
+      "sources": [
+        "../rtl/v1_textbook/seq_mult_v1.sv",
+        "../rtl/v2_single_adder/seq_mult_v2.sv",
+        "../rtl/v3_radix/seq_mult_radix.sv",
+        "../rtl/sequential_multiplier.sv",
+        "tb/tb_seq_mult.sv"
+      ],
+      "top": "tb_seq_mult",
+      "configs": [
+        {"VARIANT": 1, "WA": 8,  "WB": 64,  "A_SIGNED": 1, "B_SIGNED": 0, "AUTO_SWAP": 0},
+        {"VARIANT": 2, "WA": 8,  "WB": 64,  "A_SIGNED": 0, "B_SIGNED": 1, "AUTO_SWAP": 0},
+        {"VARIANT": 3, "WA": 16, "WB": 128, "A_SIGNED": 1, "B_SIGNED": 1, "AUTO_SWAP": 0, "BITS_PER_CYCLE": 8},
+        {"VARIANT": 3, "WA": 8,  "WB": 32,  "A_SIGNED": 0, "B_SIGNED": 0, "AUTO_SWAP": 0, "BITS_PER_CYCLE": 4}
+      ]
+    }
+  }
+}

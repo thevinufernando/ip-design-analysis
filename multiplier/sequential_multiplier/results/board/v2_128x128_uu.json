@@ -1,0 +1,101 @@
+{
+  "name": "v2_128x128_uu",
+  "config": {
+    "name": "v2_128x128_uu",
+    "VARIANT": 2,
+    "WA": 128,
+    "WB": 128,
+    "A_SIGNED": 0,
+    "B_SIGNED": 0,
+    "BITS_PER_CYCLE": 1,
+    "AUTO_SWAP": 1,
+    "EXPECT_L": 129,
+    "EXPECT_II": 129
+  },
+  "sof": "D:\\Projects\\ip_design_analysis\\multiplier\\sequential_multiplier\\output_files\\board\\v2_128x128_uu.sof",
+  "timestamp": "2026-12-13T14:50:58",
+  "dut": {
+    "code": 1,
+    "variant": 33,
+    "a_signed": false,
+    "wa": 128,
+    "b_signed": false,
+    "wb": 128,
+    "param": 129,
+    "clk_hz": 50000000,
+    "vec_aw": 8,
+    "res_words": 8,
+    "opw_words": 4,
+    "version": 2,
+    "wp": 256
+  },
+  "status": "PASS",
+  "vectors_checked": 2257,
+  "errors": 0,
+  "error_samples": [],
+  "latency_cycles": 129,
+  "latency_ns": 2580.0,
+  "ii_cycles": 129.0,
+  "expected_cycles": 129,
+  "ops_per_cycle": 0.007751703255109765,
+  "throughput_mops": 0.3875968992248062,
+  "bursts": [
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33025,
+      "first_latency": 129,
+      "stall_cycles": 32640
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33025,
+      "first_latency": 129,
+      "stall_cycles": 32640
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33025,
+      "first_latency": 129,
+      "stall_cycles": 32640
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33025,
+      "first_latency": 129,
+      "stall_cycles": 32640
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33025,
+      "first_latency": 129,
+      "stall_cycles": 32640
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33025,
+      "first_latency": 129,
+      "stall_cycles": 32640
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33025,
+      "first_latency": 129,
+      "stall_cycles": 32640
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33025,
+      "first_latency": 129,
+      "stall_cycles": 32640
+    }
+  ],
+  "runtime_s": 42.7
+}

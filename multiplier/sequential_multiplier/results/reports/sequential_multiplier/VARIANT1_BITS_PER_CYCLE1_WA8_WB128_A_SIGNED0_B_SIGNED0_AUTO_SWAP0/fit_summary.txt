@@ -1,0 +1,16 @@
+Fitter Status : Successful - Sun Dec 13 14:36:09 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : sequential_multiplier
+Top-level Entity Name : sequential_multiplier
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 420 / 22,320 ( 2 % )
+    Total combinational functions : 420 / 22,320 ( 2 % )
+    Dedicated logic registers : 411 / 22,320 ( 2 % )
+Total registers : 411
+Total pins : 1 / 154 ( < 1 % )
+Total virtual pins : 277
+Total memory bits : 0 / 608,256 ( 0 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )

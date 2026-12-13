@@ -21,6 +21,9 @@ A software implementation using only basic instructions on a soft CPU serves as 
 |---|---|---|---|
 | Shift-and-add, combinational (W×W) | `multiplier/shift_and_add_core` (`rtl/same_width`) | Fully unrolled shift-and-add multiplier; LSHIFT (2W-bit adders) and RSHIFT/array (W+1-bit adders) architectures; two's-complement signed mode | Simulation, Quartus sweep 8–128 bit, board 8–64 bit, measured delay |
 | Shift-and-add, combinational, mixed width (WA×WB) | `multiplier/shift_and_add_core` (`rtl/mixed_width`, revision `shift_and_add_mixed`) | Different operand widths, per-operand signedness (U×U, S×S, S×U, U×S), optional operand swap so the narrower operand drives the adder chain | Simulation, Quartus sweep, board, measured delay |
+| Sequential shift-and-add v1 — textbook | `multiplier/sequential_multiplier` (`rtl/v1_textbook`) | One multiplier bit per cycle; shifting multiplicand register and a (WA+WB)-bit adder; mixed widths, per-operand signedness, operand swap | Simulation, Quartus sweep 8–128 bit, board |
+| Sequential shift-and-add v2 — single adder | `multiplier/sequential_multiplier` (`rtl/v2_single_adder`) | One multiplier bit per cycle; fixed multiplicand, one (W+1)-bit adder, multiplier stored in the low half of the product register | Simulation, Quartus sweep 8–128 bit, board |
+| Sequential shift-and-add v3 — radix 2^k | `multiplier/sequential_multiplier` (`rtl/v3_radix`) | k ∈ {1, 2, 4, 8} multiplier bits per cycle with k chained adders; spans v2 (k = 1) to the combinational array (k = W) | Simulation, Quartus sweep 8–128 bit, board |
 
 The evaluation of the combinational shift-and-add multipliers is summarised in
 [`multiplier/shift_and_add_core/report/REPORT.md`](multiplier/shift_and_add_core/report/REPORT.md).
@@ -47,7 +50,7 @@ ip_design_analysis/
 │   └── sim/                     Testbenches of the shared bench
 ├── multiplier/
 │   ├── shift_and_add_core/      Quartus project (combinational shift-and-add multipliers)
-│   └── sequential_multiplier/   Quartus project (multi-cycle multipliers, upcoming)
+│   └── sequential_multiplier/   Quartus project (sequential multipliers: v1, v2, radix 2^k)
 ├── divider/                     (planned)
 ├── matrix_multiplier/           (planned)
 └── docs/                        Diagrams and reference material

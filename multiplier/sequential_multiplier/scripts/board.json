@@ -1,0 +1,25 @@
+{
+  "description": "Board builds of the sequential multipliers (DE0-Nano, 50 MHz, single-cycle paths). EXPECT_L / EXPECT_II = ceil(W_multiplier / bits per cycle) + 1, checked by bench.py.",
+  "revision": "sequential_board",
+  "builds_csv": "results/board_builds.csv",
+  "results_csv": "results/board_results.csv",
+  "configs": [
+    {"name": "v1_8x8_uu", "VARIANT": 1, "WA": 8, "WB": 8, "A_SIGNED": 0, "B_SIGNED": 0, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 9, "EXPECT_II": 9},
+    {"name": "v1_32x32_ss", "VARIANT": 1, "WA": 32, "WB": 32, "A_SIGNED": 1, "B_SIGNED": 1, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 33, "EXPECT_II": 33},
+    {"name": "v1_64x64_uu", "VARIANT": 1, "WA": 64, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 65, "EXPECT_II": 65},
+    {"name": "v1_128x128_uu", "VARIANT": 1, "WA": 128, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 129, "EXPECT_II": 129},
+    {"name": "v2_8x8_ss", "VARIANT": 2, "WA": 8, "WB": 8, "A_SIGNED": 1, "B_SIGNED": 1, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 9, "EXPECT_II": 9},
+    {"name": "v2_32x32_uu", "VARIANT": 2, "WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 33, "EXPECT_II": 33},
+    {"name": "v2_64x64_ss", "VARIANT": 2, "WA": 64, "WB": 64, "A_SIGNED": 1, "B_SIGNED": 1, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 65, "EXPECT_II": 65},
+    {"name": "v2_128x128_uu", "VARIANT": 2, "WA": 128, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 129, "EXPECT_II": 129},
+    {"name": "v2_128x16_su", "VARIANT": 2, "WA": 128, "WB": 16, "A_SIGNED": 1, "B_SIGNED": 0, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 17, "EXPECT_II": 17},
+    {"name": "v2_8x64_us", "VARIANT": 2, "WA": 8, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 1, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 1, "EXPECT_L": 9, "EXPECT_II": 9},
+    {"name": "v2_8x64_us_noswap", "VARIANT": 2, "WA": 8, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 1, "BITS_PER_CYCLE": 1, "AUTO_SWAP": 0, "EXPECT_L": 65, "EXPECT_II": 65},
+    {"name": "r2_32x32_uu", "VARIANT": 3, "WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "BITS_PER_CYCLE": 2, "AUTO_SWAP": 1, "EXPECT_L": 17, "EXPECT_II": 17},
+    {"name": "r4_32x32_ss", "VARIANT": 3, "WA": 32, "WB": 32, "A_SIGNED": 1, "B_SIGNED": 1, "BITS_PER_CYCLE": 4, "AUTO_SWAP": 1, "EXPECT_L": 9, "EXPECT_II": 9},
+    {"name": "r8_32x32_uu", "VARIANT": 3, "WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "BITS_PER_CYCLE": 8, "AUTO_SWAP": 1, "EXPECT_L": 5, "EXPECT_II": 5},
+    {"name": "r8_64x64_ss", "VARIANT": 3, "WA": 64, "WB": 64, "A_SIGNED": 1, "B_SIGNED": 1, "BITS_PER_CYCLE": 8, "AUTO_SWAP": 1, "EXPECT_L": 9, "EXPECT_II": 9},
+    {"name": "r4_128x128_uu", "VARIANT": 3, "WA": 128, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "BITS_PER_CYCLE": 4, "AUTO_SWAP": 1, "EXPECT_L": 33, "EXPECT_II": 33},
+    {"name": "r8_128x128_uu", "VARIANT": 3, "WA": 128, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "BITS_PER_CYCLE": 8, "AUTO_SWAP": 1, "EXPECT_L": 17, "EXPECT_II": 17}
+  ]
+}

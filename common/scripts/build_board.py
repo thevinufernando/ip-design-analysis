@@ -96,7 +96,8 @@ def main() -> int:
 
     for c in configs:
         name = c["name"]
-        params = {k: str(v) for k, v in c.items() if k != "name"}
+        # EXPECT_* keys are test expectations for bench.py, not HDL parameters
+        params = {k: str(v) for k, v in c.items() if k != "name" and not k.startswith("EXPECT_")}
         rdir = pdir / "results" / "reports" / rev / name
         rdir.mkdir(parents=True, exist_ok=True)
         mfile = rdir / "metrics.txt"

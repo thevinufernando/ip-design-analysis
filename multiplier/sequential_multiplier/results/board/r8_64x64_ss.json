@@ -1,0 +1,101 @@
+{
+  "name": "r8_64x64_ss",
+  "config": {
+    "name": "r8_64x64_ss",
+    "VARIANT": 3,
+    "WA": 64,
+    "WB": 64,
+    "A_SIGNED": 1,
+    "B_SIGNED": 1,
+    "BITS_PER_CYCLE": 8,
+    "AUTO_SWAP": 1,
+    "EXPECT_L": 9,
+    "EXPECT_II": 9
+  },
+  "sof": "D:\\Projects\\ip_design_analysis\\multiplier\\sequential_multiplier\\output_files\\board\\r8_64x64_ss.sof",
+  "timestamp": "2026-12-13T14:53:50",
+  "dut": {
+    "code": 1,
+    "variant": 55,
+    "a_signed": true,
+    "wa": 64,
+    "b_signed": true,
+    "wb": 64,
+    "param": 9,
+    "clk_hz": 50000000,
+    "vec_aw": 8,
+    "res_words": 4,
+    "opw_words": 2,
+    "version": 2,
+    "wp": 128
+  },
+  "status": "PASS",
+  "vectors_checked": 2257,
+  "errors": 0,
+  "error_samples": [],
+  "latency_cycles": 9,
+  "latency_ns": 180.0,
+  "ii_cycles": 9.0,
+  "expected_cycles": 9,
+  "ops_per_cycle": 0.11106290672451193,
+  "throughput_mops": 5.555555555555556,
+  "bursts": [
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2305,
+      "first_latency": 9,
+      "stall_cycles": 2040
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2305,
+      "first_latency": 9,
+      "stall_cycles": 2040
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2305,
+      "first_latency": 9,
+      "stall_cycles": 2040
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2305,
+      "first_latency": 9,
+      "stall_cycles": 2040
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2305,
+      "first_latency": 9,
+      "stall_cycles": 2040
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2305,
+      "first_latency": 9,
+      "stall_cycles": 2040
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2305,
+      "first_latency": 9,
+      "stall_cycles": 2040
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2305,
+      "first_latency": 9,
+      "stall_cycles": 2040
+    }
+  ],
+  "runtime_s": 41.0
+}
