@@ -782,5 +782,6 @@
     }
   },
   "runtime_s": 17.9,
-  "status": "PASS"
+  "status": "PASS",
+  "window_90pct_ns": 8.90625
 }

@@ -33,7 +33,7 @@
   "window_core_ns": 75.15625,
   "window_ref_ns": 0.625,
   "logic_delay_ns": 74.53125,
-  "window_50pct_ns": 72.5,
+  "window_50pct_ns": 50.0,
   "failing_bits": {
     "below_threshold": "0x0",
     "at_50pct": "0x300000000000000000000000000000"
@@ -782,5 +782,6 @@
     }
   },
   "runtime_s": 20.6,
-  "status": "PASS"
+  "status": "PASS",
+  "window_90pct_ns": 52.5
 }

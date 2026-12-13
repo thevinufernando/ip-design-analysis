@@ -18,7 +18,8 @@ For every PROBE configuration of scripts/board.json:
        window(core) = smallest window with 0 errors at and above it
        window(ref)  = same for the reference path (tCO + tSU + clock skew)
        logic delay  = window(core) - window(ref)
-       window(50%)  = smallest window where <= 50 % of the vectors fail
+       window(50%)  = smallest window from which <= 50 % of the vectors fail
+                      (median transition settled); window(90%): <= 10 % fail
   7. results/delay/<name>.json (full curves) + results/delay_results.csv,
      together with the Timing Analyzer's predicted windows for the same
      placement (results/board_builds.csv)
@@ -130,11 +131,16 @@ def threshold(points: dict[int, tuple[int, int]], idx: int, top: int) -> int | N
     return best
 
 
-def fifty(points: dict[int, tuple[int, int]], n: dict[int, int]) -> int | None:
-    for pos in sorted(points):
-        if points[pos][0] <= 0.5 * n[pos]:
-            return pos
-    return None
+def settle_point(points: dict[int, tuple[int, int]], n: dict[int, int], frac: float) -> int | None:
+    """Smallest position from which at most `frac` of the vectors fail at every
+    larger measured position (frac = 0.5 -> half of the transitions settled)."""
+    best = None
+    for pos in sorted(points, reverse=True):
+        if points[pos][0] <= frac * n[pos]:
+            best = pos
+        else:
+            break
+    return best
 
 
 def sweep_config(pdir: Path, cfg: dict, args) -> dict:
@@ -197,7 +203,8 @@ def sweep_config(pdir: Path, cfg: dict, args) -> dict:
             nall[p] = nvec[p]
         f_core = threshold(merged, 0, top)
         f_ref = threshold(merged, 1, top)
-        f_50 = fifty({p: v for p, v in merged.items() if p >= lo_c}, nall)
+        f_50 = settle_point(merged, nall, 0.5)    # median transition settled
+        f_90 = settle_point(merged, nall, 0.1)    # 90 % of transitions settled
 
         # which product bits are late: OR of failing bits over all vector sets,
         # one tap below the threshold and at the 50 % point
@@ -229,6 +236,7 @@ def sweep_config(pdir: Path, cfg: dict, args) -> dict:
         "window_core_ns": pr.ns(f_core), "window_ref_ns": pr.ns(f_ref),
         "logic_delay_ns": pr.ns(f_core) - pr.ns(f_ref),
         "window_50pct_ns": pr.ns(f_50) if f_50 is not None else None,
+        "window_90pct_ns": pr.ns(f_90) if f_90 is not None else None,
         "failing_bits": {k: hex(v) for k, v in masks.items()},
         "lowest_failing_bit": {k: ((v & -v).bit_length() - 1 if v else None) for k, v in masks.items()},
         "functional_check": {"vectors": len(res), "mismatches": mism, "window_ns": pr.ns(top)},
@@ -239,15 +247,15 @@ def sweep_config(pdir: Path, cfg: dict, args) -> dict:
     status = "PASS" if mism == 0 else "FAIL"
     out["status"] = status
     print(f"  window: core {out['window_core_ns']:.2f} ns, reference {out['window_ref_ns']:.2f} ns "
-          f"-> logic delay {out['logic_delay_ns']:.2f} ns   (50% of vectors fail below "
-          f"{out['window_50pct_ns']:.2f} ns)")
+          f"-> logic delay {out['logic_delay_ns']:.2f} ns   (50% / 90% of transitions settled at "
+          f"{out['window_50pct_ns']:.2f} / {out['window_90pct_ns']:.2f} ns)")
     print(f"  functional check at {pr.ns(top):.1f} ns: {len(res) - mism}/{len(res)} correct -> {status} "
           f"({out['runtime_s']:.0f}s)")
     return out
 
 
 CSV_FIELDS = ["name", "status", "wa", "wb", "a_signed", "b_signed", "variant",
-              "window_core_ns", "window_ref_ns", "logic_delay_ns", "window_50pct_ns",
+              "window_core_ns", "window_ref_ns", "logic_delay_ns", "window_50pct_ns", "window_90pct_ns",
               "sta_slow_85c_window_ns", "sta_slow_0c_window_ns", "sta_fast_0c_window_ns",
               "sta_ref_slow_85c_window_ns", "sta_ref_fast_0c_window_ns",
               "measured_vs_slow85_pct", "vectors_per_point", "le_total", "timestamp"]
@@ -271,6 +279,7 @@ def save(pdir: Path, cfgfile: dict, res: dict) -> None:
            "window_core_ns": f"{res['window_core_ns']:.3f}", "window_ref_ns": f"{res['window_ref_ns']:.3f}",
            "logic_delay_ns": f"{res['logic_delay_ns']:.3f}",
            "window_50pct_ns": f"{res['window_50pct_ns']:.3f}" if res["window_50pct_ns"] is not None else "",
+           "window_90pct_ns": f"{res['window_90pct_ns']:.3f}" if res.get("window_90pct_ns") is not None else "",
            "sta_slow_85c_window_ns": s85,
            "sta_slow_0c_window_ns": b.get("probe_core_slow_0c_window_ns", ""),
            "sta_fast_0c_window_ns": b.get("probe_core_fast_0c_window_ns", ""),

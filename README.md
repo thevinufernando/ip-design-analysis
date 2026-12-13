@@ -22,6 +22,8 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Shift-and-add, combinational (W×W) | `multiplier/shift_and_add_core` (`rtl/same_width`) | Fully unrolled shift-and-add multiplier; LSHIFT (2W-bit adders) and RSHIFT/array (W+1-bit adders) architectures; two's-complement signed mode | Simulation, Quartus sweep 8–128 bit, board 8–64 bit, measured delay |
 | Shift-and-add, combinational, mixed width (WA×WB) | `multiplier/shift_and_add_core` (`rtl/mixed_width`, revision `shift_and_add_mixed`) | Different operand widths, per-operand signedness (U×U, S×S, S×U, U×S), optional operand swap so the narrower operand drives the adder chain | Simulation, Quartus sweep, board, measured delay |
 
+The evaluation of the combinational shift-and-add multipliers is summarised in
+[`multiplier/shift_and_add_core/report/REPORT.md`](multiplier/shift_and_add_core/report/REPORT.md).
 Results of each design are kept in its `results/` folder (simulation summary, resource/timing
 sweeps, board measurements, measured propagation delays).
 
@@ -60,7 +62,8 @@ Each Quartus project follows the same layout:
 ├── constraints/    Timing constraints (SDC)
 ├── sim/            sim.json (regression definition) and tb/ testbenches
 ├── scripts/        setup_project.tcl, sweep*.json, board.json
-└── results/        Committed results: CSV summaries, JSON board reports, timing/fit summaries
+├── results/        Committed results: CSV summaries, JSON board reports, timing/fit summaries
+└── report/         Evaluation report (REPORT.md) and its figures
 ```
 
 Revisions inside a project: **analysis** revisions place the design between registers with
