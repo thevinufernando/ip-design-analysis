@@ -1,124 +1,91 @@
 #!/usr/bin/env python3
 """
-make_figures.py - regenerate the SVG figures of REPORT.md from ../results/.
+make_figures.py - regenerate the figures of REPORT.md (combinational
+shift-and-add multipliers) from ../results/.
 
-  python multiplier/shift_and_add_core/report/make_figures.py
+  python multiplier/shift_and_add_core/report/make_figures.py [--png <dir>]
 
-Standard library only (writes plain SVG with light/dark colour tokens), so the
-report needs no plotting package.  Figures:
-  figures/area_vs_width.svg    post-fit LEs vs operand width (W x W)
-  figures/delay_vs_sta.svg     measured capture window vs Timing Analyzer corners
-  figures/settling_curves.svg  fraction of failing transitions vs capture window
+Writes SVG files to figures/ (matplotlib + numpy):
+  area_vs_width.svg    post-fit LEs vs operand width (W x W) with the 2W^2 model
+  delay_vs_sta.svg     measured capture window vs Timing Analyzer corners
+  settling_curves.svg  share of input transitions still settling vs capture window
+--png <dir> also writes PNG previews there (not committed).
 """
 from __future__ import annotations
 
 import csv
 import json
-import math
+import sys
 from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+from matplotlib.ticker import FuncFormatter, NullFormatter  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 RES = HERE.parent / "results"
 OUT = HERE / "figures"
+DEVICE_LES = 22320
+WIDTHS = [8, 16, 32, 64, 128]
 
-# Colour roles (reference data-viz palette, slots 1-4; validated light + dark)
-STYLE = """
-<style>
-  svg { --surface:#ffffff; --text:#191919; --text2:#666666; --grid:#e8e8e8; --axis:#bdbdbd;
-        --band:#d6d6d6; --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; }
-  @media (prefers-color-scheme: dark) {
-    svg { --surface:#191919; --text:#efefef; --text2:#9c9c9c; --grid:#2e2e2e; --axis:#555555;
-          --band:#474747; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; }
-  }
-  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 12px; fill: var(--text); }
-  .t2 { fill: var(--text2); }
-  .title { font-size: 14px; font-weight: 600; }
-  .grid { stroke: var(--grid); stroke-width: 1; }
-  .axis { stroke: var(--axis); stroke-width: 1; }
-</style>
-"""
+# reference data-viz palette (categorical slots in fixed order) + neutrals
+S1, S2, S3, S4 = "#257de0", "#f47230", "#00b894", "#f2a600"
+INK, INK2, BAND = "#191919", "#666666", "#d6d6d6"
 
-W, H = 760, 400
-ML, MR, MT, MB = 70, 150, 44, 50          # margins (right margin holds direct labels)
+plt.rcParams.update({
+    "font.family": "sans-serif", "font.size": 10, "axes.edgecolor": "#bdbdbd",
+    "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
+    "axes.grid": True, "grid.color": "#e8e8e8", "grid.linewidth": 0.8,
+    "axes.spines.top": False, "axes.spines.right": False, "svg.fonttype": "none",
+    "figure.facecolor": "white", "axes.facecolor": "white",
+})
+
+PLAIN = FuncFormatter(lambda v, _: f"{v:,.0f}" if v >= 1 else f"{v:g}")
 
 
-def svg(title: str, body: list[str]) -> str:
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
-            f'role="img" aria-label="{title}">{STYLE}'
-            f'<rect width="{W}" height="{H}" fill="var(--surface)"/>'
-            f'<text class="title" x="{ML}" y="24">{title}</text>' + "".join(body) + "</svg>")
+def plain_log(axis, ticks):
+    axis.set_major_formatter(PLAIN)
+    axis.set_minor_formatter(NullFormatter())
+    axis.set_ticks(ticks)
 
 
-class Axes:
-    def __init__(self, x0, x1, y0, y1, xlog=False, ylog=False):
-        self.x0, self.x1, self.y0, self.y1, self.xlog, self.ylog = x0, x1, y0, y1, xlog, ylog
-
-    def _n(self, v, lo, hi, log):
-        if log:
-            v, lo, hi = math.log10(v), math.log10(lo), math.log10(hi)
-        return (v - lo) / (hi - lo)
-
-    def x(self, v):
-        return ML + self._n(v, self.x0, self.x1, self.xlog) * (W - ML - MR)
-
-    def y(self, v):
-        return H - MB - self._n(v, self.y0, self.y1, self.ylog) * (H - MT - MB)
-
-    def frame(self, xticks, yticks, xlabel, ylabel, xfmt=str, yfmt=str) -> list[str]:
-        out = []
-        for t in yticks:
-            yy = self.y(t)
-            out.append(f'<line class="grid" x1="{ML}" x2="{W - MR}" y1="{yy:.1f}" y2="{yy:.1f}"/>')
-            out.append(f'<text class="t2" x="{ML - 8}" y="{yy + 4:.1f}" text-anchor="end">{yfmt(t)}</text>')
-        out.append(f'<line class="axis" x1="{ML}" x2="{W - MR}" y1="{H - MB}" y2="{H - MB}"/>')
-        for t in xticks:
-            xx = self.x(t)
-            out.append(f'<text class="t2" x="{xx:.1f}" y="{H - MB + 18}" text-anchor="middle">{xfmt(t)}</text>')
-        out.append(f'<text class="t2" x="{(ML + W - MR) / 2:.1f}" y="{H - 12}" text-anchor="middle">{xlabel}</text>')
-        out.append(f'<text class="t2" transform="translate(16 {(MT + H - MB) / 2:.1f}) rotate(-90)" '
-                   f'text-anchor="middle">{ylabel}</text>')
-        return out
-
-
-def path(points, ax, cls_color, width=2, dash=None) -> str:
-    d = " ".join(f"{'M' if i == 0 else 'L'}{ax.x(x):.1f},{ax.y(y):.1f}" for i, (x, y) in enumerate(points))
-    da = f' stroke-dasharray="{dash}"' if dash else ""
-    return (f'<path d="{d}" fill="none" stroke="var({cls_color})" stroke-width="{width}" '
-            f'stroke-linejoin="round" stroke-linecap="round"{da}/>')
+def title(ax, text):
+    ax.set_title(text, loc="left", fontsize=11, fontweight="bold")
 
 
 # ------------------------------------------------------------------ fig 1
-def fig_area() -> None:
+def fig_area():
     rows = [r for r in csv.DictReader(open(RES / "quartus_sweep.csv"))
             if r["SIGNED"] == "0" and r["ARCH"] == "1"]
-    pts = []
-    for r in rows:
-        w = int(r["WIDTH"])
-        le = int(r["le_total"] or r["map_le_estimate"])
-        pts.append((w, le, r["status"] == "ok"))
-    pts.sort()
-    ax = Axes(6.5, 160, 80, 60000, xlog=True, ylog=True)
-    body = ax.frame([8, 16, 32, 64, 128], [100, 1000, 10000], "operand width W (bits), W x W",
-                    "logic elements (log scale)", yfmt=lambda v: f"{v:,}")
-    # device capacity
-    cap = 22320
-    body.append(f'<line x1="{ML}" x2="{W - MR}" y1="{ax.y(cap):.1f}" y2="{ax.y(cap):.1f}" '
-                f'stroke="var(--text2)" stroke-width="1" stroke-dasharray="6 4"/>')
-    body.append(f'<text class="t2" x="{W - MR + 8}" y="{ax.y(cap) + 4:.1f}">EP4CE22: 22,320 LEs</text>')
-    # model 2 W^2
-    model = [(w, 2 * w * w) for w in (7, 8, 16, 32, 64, 128, 150)]
-    body.append(path(model, ax, "--text2", 1, "2 3"))
-    body.append(f'<text class="t2" x="{ax.x(150) + 8:.1f}" y="{ax.y(2 * 150 * 150) + 4:.1f}">model 2·W²</text>')
-    # measured
-    body.append(path([(w, le) for w, le, _ in pts], ax, "--s1"))
+    pts = sorted((int(r["WIDTH"]), int(r["le_total"] or r["map_le_estimate"]), r["status"] == "ok")
+                 for r in rows)
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    wm = np.geomspace(7, 150, 50)
+    ax.plot(wm, 2 * wm ** 2, ":", color=INK2, lw=1.2, label="model 2·W²")
+    ax.plot([w for w, _, _ in pts], [le for _, le, _ in pts], "-", color=S1, lw=2,
+            label="measured (post-fit; 128-bit: synthesis estimate)")
     for w, le, ok in pts:
-        fill = "var(--s1)" if ok else "var(--surface)"
-        body.append(f'<circle cx="{ax.x(w):.1f}" cy="{ax.y(le):.1f}" r="5" fill="{fill}" '
-                    f'stroke="var(--s1)" stroke-width="2"/>')
-        lab = f"{le:,}" + ("" if ok else " (synthesis est., no fit)")
-        body.append(f'<text x="{ax.x(w) - 8:.1f}" y="{ax.y(le) - 10:.1f}" text-anchor="end">{lab}</text>')
-    (OUT / "area_vs_width.svg").write_text(svg("Cost: post-fit logic elements vs operand width", body),
-                                           encoding="utf-8")
+        ax.plot(w, le, "o", ms=7, color=S1, markerfacecolor=S1 if ok else "white", markeredgewidth=2)
+        txt = f"{le:,}" if ok else f"{le:,}\n(no fit)"
+        ax.annotate(txt, (w, le), xytext=(-8, 8), textcoords="offset points", ha="right", fontsize=9)
+    ax.axhline(DEVICE_LES, color=INK, lw=1, ls="--")
+    ax.text(7.3, DEVICE_LES * 1.12, "EP4CE22 capacity 22,320 LEs", fontsize=9, color=INK2)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(WIDTHS)
+    ax.set_xticklabels([str(w) for w in WIDTHS])
+    ax.set_xlim(6.5, 160)
+    ax.set_yscale("log")
+    plain_log(ax.yaxis, [100, 300, 1000, 3000, 10000, 30000])
+    ax.set_xlabel("operand width W (W x W, unsigned, RSHIFT)")
+    ax.set_ylabel("logic elements (log scale)")
+    title(ax, "Cost: post-fit logic elements vs operand width")
+    ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(OUT / "area_vs_width.svg")
+    return fig
 
 
 # ------------------------------------------------------------------ fig 2
@@ -129,84 +96,83 @@ LABELS = {
 }
 
 
-def fig_delay() -> None:
+def fig_delay():
     rows = list(csv.DictReader(open(RES / "delay_results.csv")))
     n = len(rows)
-    global ML
-    ml_saved, ML = ML, 130
-    ax = Axes(0, 120, 0, n + 0.6)       # headroom for the legend row
-    body = []
-    for t in range(0, 121, 20):
-        xx = ax.x(t)
-        body.append(f'<line class="grid" x1="{xx:.1f}" x2="{xx:.1f}" y1="{MT}" y2="{H - MB}"/>')
-        body.append(f'<text class="t2" x="{xx:.1f}" y="{H - MB + 18}" text-anchor="middle">{t}</text>')
-    body.append(f'<text class="t2" x="{(ML + W - MR) / 2:.1f}" y="{H - 12}" text-anchor="middle">'
-                f'minimum capture window for error-free results (ns)</text>')
+    fig, ax = plt.subplots(figsize=(7.6, 5.0))
     for i, r in enumerate(rows):
-        yc = ax.y(n - i - 0.5)
+        y = n - 1 - i
         f0, s0, s85 = (float(r[k]) for k in ("sta_fast_0c_window_ns", "sta_slow_0c_window_ns",
                                               "sta_slow_85c_window_ns"))
         m = float(r["window_core_ns"])
-        body.append(f'<text x="{ML - 10}" y="{yc + 4:.1f}" text-anchor="end">{LABELS.get(r["name"], r["name"])}</text>')
-        body.append(f'<rect x="{ax.x(f0):.1f}" y="{yc - 5:.1f}" width="{ax.x(s85) - ax.x(f0):.1f}" height="10" '
-                    f'rx="4" fill="var(--band)"/>')
-        body.append(f'<line x1="{ax.x(s0):.1f}" x2="{ax.x(s0):.1f}" y1="{yc - 7:.1f}" y2="{yc + 7:.1f}" '
-                    f'stroke="var(--text2)" stroke-width="2"/>')
-        body.append(f'<circle cx="{ax.x(m):.1f}" cy="{yc:.1f}" r="5.5" fill="var(--s1)" '
-                    f'stroke="var(--surface)" stroke-width="2"/>')
-        body.append(f'<text x="{ax.x(s85) + 8:.1f}" y="{yc + 4:.1f}" class="t2">{m:.1f} ns '
-                    f'({100 * m / s85:.0f}% of slow 85 °C)</text>')
-    # legend
-    lx, ly = ML, 46
-    body.append(f'<circle cx="{lx + 5}" cy="{ly - 4}" r="5" fill="var(--s1)"/>'
-                f'<text x="{lx + 16}" y="{ly}">measured on the FPGA (room temperature)</text>')
-    body.append(f'<rect x="{lx + 285}" y="{ly - 9}" width="26" height="10" rx="4" fill="var(--band)"/>'
-                f'<text x="{lx + 318}" y="{ly}">STA fast 0 °C … slow 85 °C</text>')
-    body.append(f'<line x1="{lx + 496}" x2="{lx + 496}" y1="{ly - 11}" y2="{ly + 1}" stroke="var(--text2)" '
-                f'stroke-width="2"/><text x="{lx + 504}" y="{ly}">slow 0 °C</text>')
-    (OUT / "delay_vs_sta.svg").write_text(
-        svg("Measured delay vs Timing Analyzer prediction (same placement)", body), encoding="utf-8")
-    ML = ml_saved
+        ax.plot([f0, s85], [y, y], color=BAND, lw=9, solid_capstyle="round", zorder=1,
+                label="STA fast 0 °C … slow 85 °C" if i == 0 else None)
+        ax.plot([s0], [y], "|", color=INK2, ms=13, mew=2, zorder=2,
+                label="STA slow 0 °C" if i == 0 else None)
+        ax.plot([m], [y], "o", color=S1, ms=8, mec="white", mew=1.5, zorder=3,
+                label="measured on the FPGA (room temperature)" if i == 0 else None)
+        ax.annotate(f"{m:.1f} ns ({100 * m / s85:.0f}% of slow 85 °C)", (s85, y), xytext=(10, 0),
+                    textcoords="offset points", va="center", fontsize=8.5, color=INK2)
+    ax.set_yticks(range(n))
+    ax.set_yticklabels([LABELS.get(r["name"], r["name"]) for r in reversed(rows)])
+    ax.set_xlim(0, 150)
+    ax.set_ylim(-0.7, n - 0.3)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("minimum capture window for error-free results (ns)")
+    title(ax, "Measured delay vs Timing Analyzer prediction (same placement)")
+    ax.legend(frameon=False, fontsize=8.5, loc="upper center", ncol=3,
+              bbox_to_anchor=(0.45, -0.13), handlelength=1.5)
+    fig.tight_layout()
+    fig.savefig(OUT / "delay_vs_sta.svg")
+    return fig
 
 
 # ------------------------------------------------------------------ fig 3
-def curve(name: str) -> list[tuple[float, float]]:
+def curve(name):
     d = json.load(open(RES / "delay" / f"{name}.json"))
     pts = {}
-    for sec in ("coarse", "fine"):
+    for sec in ("coarse", "fine"):           # fine points override coarse ones
         for k, v in d[sec].items():
             pts[float(k)] = 100.0 * v["err"] / v["n"]
-    return sorted(pts.items())
+    xs = np.array(sorted(pts))
+    return xs, np.array([pts[x] for x in xs]), d
 
 
-def fig_settling() -> None:
-    # (config, label, colour, label position (ns, %), anchor) - placed in clear space
-    series = [("probe_8x64_uu", "8 x 64, swap", "--s1", (7.4, 55), "end"),
-              ("probe_16x16_uu", "16 x 16", "--s2", (14.2, 14), "start"),
-              ("probe_64x64_uu", "64 x 64", "--s3", (51.5, 30), "start"),
-              ("probe_8x64_uu_noswap", "8 x 64, no swap", "--s4", (22.5, 30), "start")]
-    ax = Axes(0, 80, 0, 100)
-    body = ax.frame(list(range(0, 81, 10)), [0, 25, 50, 75, 100], "capture window after the input change (ns)",
-                    "transitions not yet settled (%)", yfmt=lambda v: f"{v}%")
-    for name, label, col, (lx, ly), anchor in series:
-        body.append(path([(x, y) for x, y in curve(name) if x <= 80], ax, col))
-    for name, label, col, (lx, ly), anchor in series:   # labels on top of all lines
-        xx, yy = ax.x(lx), ax.y(ly)
-        sw = xx - 18 if anchor == "start" else xx + 4
-        tx = xx if anchor == "start" else xx - 2
-        body.append(f'<line x1="{sw:.1f}" x2="{sw + 12:.1f}" y1="{yy - 4:.1f}" y2="{yy - 4:.1f}" '
-                    f'stroke="var({col})" stroke-width="3" stroke-linecap="round"/>')
-        body.append(f'<text x="{tx:.1f}" y="{yy:.1f}" text-anchor="{anchor}">{label}</text>')
-    body.append(f'<text class="t2" x="{W - MR + 8}" y="{MT + 10}">plateau ≈ 90 %: some</text>'
-                f'<text class="t2" x="{W - MR + 8}" y="{MT + 26}">consecutive vectors give</text>'
-                f'<text class="t2" x="{W - MR + 8}" y="{MT + 42}">the same product</text>')
-    (OUT / "settling_curves.svg").write_text(
-        svg("Data-dependent delay: share of input transitions still settling", body), encoding="utf-8")
+def fig_settling():
+    series = [("probe_8x64_uu", "8 x 64, swap", S1),
+              ("probe_16x16_uu", "16 x 16", S2),
+              ("probe_64x64_uu", "64 x 64", S3),
+              ("probe_8x64_uu_noswap", "8 x 64, no swap", S4)]
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    for name, label, col in series:
+        xs, ys, d = curve(name)
+        keep = xs <= 80
+        ax.plot(xs[keep], ys[keep], color=col, lw=2, label=label)
+        # mark the error-free window (100 % settled)
+        ax.plot([d["window_core_ns"]], [0], "o", color=col, ms=6, mec="white", mew=1.2, zorder=3)
+    ax.axhline(50, color=INK2, lw=0.8, ls=":")
+    ax.text(0.8, 52, "50 %", fontsize=8.5, color=INK2, ha="left")
+    ax.set_xlim(0, 80)
+    ax.set_ylim(-3, 103)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax.set_xlabel("capture window after the input change (ns)")
+    ax.set_ylabel("input transitions not yet settled")
+    title(ax, "Data-dependent delay: share of transitions still settling")
+    ax.legend(frameon=False, fontsize=9, loc="upper right", bbox_to_anchor=(1.0, 0.97),
+              title="multiplier", title_fontsize=8.5)
+    ax.text(0.99, 0.45, "dots = error-free window\n(slowest transition)\n\n"
+            "plateau ≈ 90 %: some\nconsecutive vectors give\nthe same product",
+            transform=ax.transAxes, ha="right", va="top", fontsize=8, color=INK2)
+    fig.tight_layout()
+    fig.savefig(OUT / "settling_curves.svg")
+    return fig
 
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    fig_area()
-    fig_delay()
-    fig_settling()
+    figs = {"area": fig_area(), "delay": fig_delay(), "settling": fig_settling()}
+    if "--png" in sys.argv:
+        prev = Path(sys.argv[sys.argv.index("--png") + 1])
+        for n, f in figs.items():
+            f.savefig(prev / f"comb_{n}.png", dpi=90)
     print("figures ->", OUT)

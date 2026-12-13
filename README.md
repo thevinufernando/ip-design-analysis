@@ -25,8 +25,8 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Sequential shift-and-add v2 — single adder | `multiplier/sequential_multiplier` (`rtl/v2_single_adder`) | One multiplier bit per cycle; fixed multiplicand, one (W+1)-bit adder, multiplier stored in the low half of the product register | Simulation, Quartus sweep 8–128 bit, board |
 | Sequential shift-and-add v3 — radix 2^k | `multiplier/sequential_multiplier` (`rtl/v3_radix`) | k ∈ {1, 2, 4, 8} multiplier bits per cycle with k chained adders; spans v2 (k = 1) to the combinational array (k = W) | Simulation, Quartus sweep 8–128 bit, board |
 
-The evaluation of the combinational shift-and-add multipliers is summarised in
-[`multiplier/shift_and_add_core/report/REPORT.md`](multiplier/shift_and_add_core/report/REPORT.md).
+Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
+[sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md).
 Results of each design are kept in its `results/` folder (simulation summary, resource/timing
 sweeps, board measurements, measured propagation delays).
 
