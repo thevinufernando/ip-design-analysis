@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 sys.path.insert(0, str(HERE))
 import bench_regs as R  # noqa: E402
-from fpga_link import FpgaLink  # noqa: E402
+from fpga_link import FpgaLink, FpgaLinkError  # noqa: E402
 from program_fpga import program  # noqa: E402
 
 
@@ -309,7 +309,12 @@ def main() -> int:
             print(f"  SKIP: {sof.name} not built (run common/scripts/build_board.py)")
             continue
         try:
-            res = run_config(pdir, cfg, args, FpgaLink)
+            try:
+                res = run_config(pdir, cfg, args, FpgaLink)
+            except (TimeoutError, OSError, FpgaLinkError) as e:
+                # the USB-Blaster link occasionally stalls; one clean retry
+                print(f"  link problem ({e or type(e).__name__}) - retrying this configuration once")
+                res = run_config(pdir, cfg, args, FpgaLink)
         except Exception as e:  # keep going with the other configurations
             print(f"  ERROR: {e}")
             n_fail += 1

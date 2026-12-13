@@ -1,0 +1,32 @@
+{
+  "description": "Board builds of the array multiplier (DE0-Nano, 50 MHz). arr_*: comb_handshake with COMB_CYCLES = ceil(1.15 x critical path / 20 ns) from the analysis sweep (build_board.py verifies setup+hold slack >= 0). probe_*: delay-measurement builds (comb_delay_probe + dynamic-phase PLL), same sizes as multiplier/shift_and_add_core for direct comparison; run with common/host/delay_sweep.py.",
+  "revision": "array_board",
+  "builds_csv": "results/board_builds.csv",
+  "results_csv": "results/board_results.csv",
+  "configs": [
+    {"name": "arr_8x8_uu", "WA": 8, "WB": 8, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 1},
+    {"name": "arr_8x8_ss", "WA": 8, "WB": 8, "A_SIGNED": 1, "B_SIGNED": 1, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 1},
+    {"name": "arr_16x16_uu", "WA": 16, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 1},
+    {"name": "arr_16x16_ss", "WA": 16, "WB": 16, "A_SIGNED": 1, "B_SIGNED": 1, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 1},
+    {"name": "arr_32x32_uu", "WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 2},
+    {"name": "arr_32x32_ss", "WA": 32, "WB": 32, "A_SIGNED": 1, "B_SIGNED": 1, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 2},
+    {"name": "arr_32x32_uu_ripple", "WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 1, "AUTO_SWAP": 1, "COMB_CYCLES": 2},
+    {"name": "arr_64x64_uu", "WA": 64, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 3},
+    {"name": "arr_64x64_ss", "WA": 64, "WB": 64, "A_SIGNED": 1, "B_SIGNED": 1, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 3},
+    {"name": "arr_32x8_uu", "WA": 32, "WB": 8, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 1},
+    {"name": "arr_32x16_su", "WA": 32, "WB": 16, "A_SIGNED": 1, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 2},
+    {"name": "arr_16x64_us", "WA": 16, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 1, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 2},
+    {"name": "arr_8x128_uu", "WA": 8, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 1},
+    {"name": "arr_128x16_ss", "WA": 128, "WB": 16, "A_SIGNED": 1, "B_SIGNED": 1, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "COMB_CYCLES": 2},
+    {"name": "probe_8x8_uu", "WA": 8, "WB": 8, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "PROBE": 1},
+    {"name": "probe_16x16_uu", "WA": 16, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "PROBE": 1},
+    {"name": "probe_32x32_uu", "WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "PROBE": 1},
+    {"name": "probe_32x32_ss", "WA": 32, "WB": 32, "A_SIGNED": 1, "B_SIGNED": 1, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "PROBE": 1},
+    {"name": "probe_32x32_uu_ripple", "WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 1, "AUTO_SWAP": 1, "PROBE": 1},
+    {"name": "probe_64x64_uu", "WA": 64, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "PROBE": 1},
+    {"name": "probe_32x8_uu", "WA": 32, "WB": 8, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "PROBE": 1},
+    {"name": "probe_8x64_uu", "WA": 8, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "PROBE": 1},
+    {"name": "probe_8x64_uu_noswap", "WA": 8, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 0, "PROBE": 1},
+    {"name": "probe_128x16_uu", "WA": 128, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1, "PROBE": 1}
+  ]
+}

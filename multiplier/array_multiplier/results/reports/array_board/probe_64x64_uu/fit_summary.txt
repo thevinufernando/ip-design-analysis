@@ -1,0 +1,16 @@
+Fitter Status : Successful - Sun Dec 13 23:03:06 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : array_board
+Top-level Entity Name : array_board_top
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 14,980 / 22,320 ( 67 % )
+    Total combinational functions : 14,587 / 22,320 ( 65 % )
+    Dedicated logic registers : 2,020 / 22,320 ( 9 % )
+Total registers : 2020
+Total pins : 11 / 154 ( 7 % )
+Total virtual pins : 0
+Total memory bits : 65,792 / 608,256 ( 11 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 1 / 4 ( 25 % )

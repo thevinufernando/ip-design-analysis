@@ -24,6 +24,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Sequential shift-and-add v1 — textbook | `multiplier/sequential_multiplier` (`rtl/v1_textbook`) | One multiplier bit per cycle; shifting multiplicand register and a (WA+WB)-bit adder; mixed widths, per-operand signedness, operand swap | Simulation, Quartus sweep 8–128 bit, board |
 | Sequential shift-and-add v2 — single adder | `multiplier/sequential_multiplier` (`rtl/v2_single_adder`) | One multiplier bit per cycle; fixed multiplicand, one (W+1)-bit adder, multiplier stored in the low half of the product register | Simulation, Quartus sweep 8–128 bit, board |
 | Sequential shift-and-add v3 — radix 2^k | `multiplier/sequential_multiplier` (`rtl/v3_radix`) | k ∈ {1, 2, 4, 8} multiplier bits per cycle with k chained adders; spans v2 (k = 1) to the combinational array (k = W) | Simulation, Quartus sweep 8–128 bit, board |
+| Array multiplier (carry-save) | `multiplier/array_multiplier` | Parallel array of full-adder rows (carry-save, one row per multiplier bit) with a final carry-propagate adder (FPGA carry chain or LUT ripple); Baugh-Wooley signed handling; mixed widths, per-operand signedness, operand swap | Simulation, Quartus sweep 8–128 bit, board, measured delay |
 
 Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
 [sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md).
@@ -50,7 +51,9 @@ ip_design_analysis/
 │   └── sim/                     Testbenches of the shared bench
 ├── multiplier/
 │   ├── shift_and_add_core/      Quartus project (combinational shift-and-add multipliers)
-│   └── sequential_multiplier/   Quartus project (sequential multipliers: v1, v2, radix 2^k)
+│   ├── sequential_multiplier/   Quartus project (sequential multipliers: v1, v2, radix 2^k)
+│   ├── array_multiplier/        Quartus project (carry-save array multiplier)
+│   └── tree_multiplier/         Quartus project (Wallace / Dadda tree multipliers, upcoming)
 ├── divider/                     (planned)
 ├── matrix_multiplier/           (planned)
 └── docs/                        Diagrams and reference material

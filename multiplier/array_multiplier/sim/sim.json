@@ -1,0 +1,39 @@
+{
+  "description": "Questa regression for the array (carry-save) multiplier",
+  "results": "../results/sim_summary.csv",
+  "testbenches": {
+    "tb_array_mult": {
+      "description": "all 25 width pairs x 4 sign combinations (carry-chain final adder)",
+      "sources": [
+        "../rtl/array_mult_core.sv",
+        "../rtl/array_mult.sv",
+        "tb/tb_array_mult.sv"
+      ],
+      "top": "tb_array_mult",
+      "sweep": {
+        "WA":       [8, 16, 32, 64, 128],
+        "WB":       [8, 16, 32, 64, 128],
+        "A_SIGNED": [0, 1],
+        "B_SIGNED": [0, 1]
+      }
+    },
+    "tb_array_mult_variants": {
+      "description": "both final adders, with and without operand swap",
+      "sources": [
+        "../rtl/array_mult_core.sv",
+        "../rtl/array_mult.sv",
+        "tb/tb_array_mult.sv"
+      ],
+      "top": "tb_array_mult",
+      "sweep": {
+        "WA":          [8, 32, 128],
+        "WB":          [16, 64],
+        "A_SIGNED":    [0, 1],
+        "B_SIGNED":    [0, 1],
+        "FINAL_ADDER": [0, 1],
+        "AUTO_SWAP":   [0, 1],
+        "NUM_RANDOM":  [1000]
+      }
+    }
+  }
+}

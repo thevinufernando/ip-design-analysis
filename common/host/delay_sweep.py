@@ -44,7 +44,7 @@ sys.path.insert(0, str(HERE.parent / "scripts"))
 sys.path.insert(0, str(HERE))
 import bench_regs as R  # noqa: E402
 from bench import DutInfo, corners, from_words, golden, words  # noqa: E402
-from fpga_link import FpgaLink  # noqa: E402
+from fpga_link import FpgaLink, FpgaLinkError  # noqa: E402
 from program_fpga import program  # noqa: E402
 
 # probe registers (comb_delay_probe.sv)
@@ -325,7 +325,12 @@ def main() -> int:
             print("  SKIP: not built (run common/scripts/build_board.py --only ...)")
             continue
         try:
-            res = sweep_config(pdir, cfg, args)
+            try:
+                res = sweep_config(pdir, cfg, args)
+            except (TimeoutError, OSError, FpgaLinkError) as e:
+                # the USB-Blaster link occasionally stalls; one clean retry
+                print(f"  link problem ({e or type(e).__name__}) - retrying this configuration once")
+                res = sweep_config(pdir, cfg, args)
         except Exception as e:
             print(f"  ERROR: {e}")
             n_fail += 1

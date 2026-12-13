@@ -1,0 +1,26 @@
+{
+  "description": "Cost/timing sweep of the array multiplier (analysis revision). W x W 8..64 plus 128x128 (expected not to fit: synthesis estimate), final-adder comparison, signed cost and operand swap. The 128x64-class configurations are skipped (long compiles, trend known).",
+  "revision": "array_multiplier",
+  "results": "results/quartus_sweep.csv",
+  "configs": [
+    {"WA": 8, "WB": 8, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 8, "WB": 8, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 1, "AUTO_SWAP": 1},
+    {"WA": 16, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 16, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 1, "AUTO_SWAP": 1},
+    {"WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 1, "AUTO_SWAP": 1},
+    {"WA": 64, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 64, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 1, "AUTO_SWAP": 1},
+    {"WA": 128, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 32, "WB": 32, "A_SIGNED": 1, "B_SIGNED": 1, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 32, "WB": 32, "A_SIGNED": 1, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 1, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 8, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 8, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 0},
+    {"WA": 8, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 8, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 0},
+    {"WA": 32, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1},
+    {"WA": 32, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 0},
+    {"WA": 128, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "FINAL_ADDER": 0, "AUTO_SWAP": 1}
+  ]
+}

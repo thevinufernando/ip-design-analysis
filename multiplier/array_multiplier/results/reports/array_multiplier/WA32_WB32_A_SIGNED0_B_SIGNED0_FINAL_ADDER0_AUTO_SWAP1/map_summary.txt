@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Sun Dec 13 16:25:22 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : array_multiplier
+Top-level Entity Name : array_multiplier
+Family : Cyclone IV E
+Total logic elements : 3,023
+    Total combinational functions : 2,959
+    Dedicated logic registers : 128
+Total registers : 128
+Total pins : 1
+Total virtual pins : 128
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 0
