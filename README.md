@@ -27,7 +27,8 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Array multiplier (carry-save) | `multiplier/array_multiplier` | Parallel array of full-adder rows (carry-save, one row per multiplier bit) with a final carry-propagate adder (FPGA carry chain or LUT ripple); Baugh-Wooley signed handling; mixed widths, per-operand signedness, operand swap | Simulation, Quartus sweep 8–128 bit, board, measured delay |
 
 Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
-[sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md).
+[sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
+[array multiplier](multiplier/array_multiplier/report/REPORT.md).
 Results of each design are kept in its `results/` folder (simulation summary, resource/timing
 sweeps, board measurements, measured propagation delays).
 
