@@ -39,7 +39,6 @@
 
 set_global_assignment -name FAMILY "Cyclone IV E"
 set_global_assignment -name DEVICE EP4CE22F17C6
-set_global_assignment -name TOP_LEVEL_ENTITY tree_multiplier
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 25.1STD.0
 set_global_assignment -name PROJECT_CREATION_TIME_DATE "15:57:24  DECEMBER 13, 2026"
 set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
@@ -55,3 +54,12 @@ set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_symbol
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_signal_integrity
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_boundary_scan
+set_global_assignment -name TOP_LEVEL_ENTITY tree_multiplier
+set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tree_mult_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tree_mult.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/tree_multiplier.sv
+set_global_assignment -name SDC_FILE constraints/tree_multiplier.sdc
+set_instance_assignment -name VIRTUAL_PIN ON -to a[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to b[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to p[*]

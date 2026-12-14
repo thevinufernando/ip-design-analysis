@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Mon Dec 14 22:18:24 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : tree_multiplier
+Top-level Entity Name : tree_multiplier
+Family : Cyclone IV E
+Total logic elements : 718
+    Total combinational functions : 686
+    Dedicated logic registers : 64
+Total registers : 64
+Total pins : 1
+Total virtual pins : 64
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 0

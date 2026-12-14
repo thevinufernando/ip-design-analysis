@@ -1,0 +1,22 @@
+{
+  "description": "Questa regression for the Wallace and Dadda tree multipliers",
+  "results": "../results/sim_summary.csv",
+  "testbenches": {
+    "tb_tree_mult": {
+      "description": "both trees x all 25 width pairs x 4 sign combinations",
+      "sources": [
+        "../rtl/tree_mult_core.sv",
+        "../rtl/tree_mult.sv",
+        "tb/tb_tree_mult.sv"
+      ],
+      "top": "tb_tree_mult",
+      "sweep": {
+        "TREE":     [0, 1],
+        "WA":       [8, 16, 32, 64, 128],
+        "WB":       [8, 16, 32, 64, 128],
+        "A_SIGNED": [0, 1],
+        "B_SIGNED": [0, 1]
+      }
+    }
+  }
+}

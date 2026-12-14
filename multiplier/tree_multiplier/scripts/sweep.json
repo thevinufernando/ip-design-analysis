@@ -1,0 +1,22 @@
+{
+  "description": "Cost/timing sweep of the Wallace (TREE 0) and Dadda (TREE 1) tree multipliers (analysis revision). 128x128 is not compiled (does not fit; very large elaboration) - its adder counts come from scripts/tree_schedule.py.",
+  "revision": "tree_multiplier",
+  "results": "results/quartus_sweep.csv",
+  "configs": [
+    {"WA": 8, "WB": 8, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 0},
+    {"WA": 8, "WB": 8, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 1},
+    {"WA": 16, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 0},
+    {"WA": 16, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 1},
+    {"WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 0},
+    {"WA": 32, "WB": 32, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 1},
+    {"WA": 64, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 0},
+    {"WA": 64, "WB": 64, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 1},
+    {"WA": 32, "WB": 32, "A_SIGNED": 1, "B_SIGNED": 1, "TREE": 0},
+    {"WA": 32, "WB": 32, "A_SIGNED": 1, "B_SIGNED": 1, "TREE": 1},
+    {"WA": 32, "WB": 32, "A_SIGNED": 1, "B_SIGNED": 0, "TREE": 1},
+    {"WA": 128, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 0},
+    {"WA": 8, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 0},
+    {"WA": 128, "WB": 16, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 1},
+    {"WA": 8, "WB": 128, "A_SIGNED": 0, "B_SIGNED": 0, "TREE": 1}
+  ]
+}
