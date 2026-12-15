@@ -6,8 +6,8 @@
 // of the tree itself (same method as the other multiplier projects).
 // ============================================================================
 module tree_multiplier #(
-    parameter int WA       = 32,
-    parameter int WB       = 32,
+    parameter int WA       = 2,
+    parameter int WB       = 2,
     parameter bit A_SIGNED = 1'b0,
     parameter bit B_SIGNED = 1'b0,
     parameter int TREE     = 0
