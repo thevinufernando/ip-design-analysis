@@ -16,7 +16,7 @@
  *   CAL,<raw cycles>                                    (NCAL lines)
  *   R,<name>,<W>,<signed>,<idx>,<a>,<b>,<p>,<raw cycles>
  *   DONE,<number of R lines>
- * <a>,<b> have W/4 digits, <p> has 2W/4 digits (for c_u64lo: 64-bit low half).
+ * <a>,<b> have W/4 digits, <p> has 2W/4 digits.
  * ==========================================================================*/
 #include <stdint.h>
 #include "system.h"
@@ -33,7 +33,7 @@ typedef struct {
     mul_fn      fn;
     int         w;        /* operand width                                   */
     int         sgn;      /* 1 = signed operands                             */
-    int         pw;       /* printed product width (2w, or 64 for c_u64lo)   */
+    int         pw;       /* printed product width = 2w                     */
 } bench_t;
 
 static const bench_t benches[] = {
@@ -45,7 +45,8 @@ static const bench_t benches[] = {
     { "c_u8",    c_u8,     8, 0,  16 }, { "c_s8",    c_s8,     8, 1,  16 },
     { "c_u16",   c_u16,   16, 0,  32 }, { "c_s16",   c_s16,   16, 1,  32 },
     { "c_u32",   c_u32,   32, 0,  64 }, { "c_s32",   c_s32,   32, 1,  64 },
-    { "c_u64lo", c_u64lo, 64, 0,  64 },
+    { "c_u64",   c_u64,   64, 0, 128 }, { "c_s64",   c_s64,   64, 1, 128 },
+    { "c_u128",  c_u128, 128, 0, 256 }, { "c_s128",  c_s128, 128, 1, 256 },
 };
 
 static inline uint32_t read_cycles(void)

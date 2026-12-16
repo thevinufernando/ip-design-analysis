@@ -26,12 +26,13 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Sequential shift-and-add v3 — radix 2^k | `multiplier/sequential_multiplier` (`rtl/v3_radix`) | k ∈ {1, 2, 4, 8} multiplier bits per cycle with k chained adders; spans v2 (k = 1) to the combinational array (k = W) | Simulation, Quartus sweep 8–128 bit, board |
 | Array multiplier (carry-save) | `multiplier/array_multiplier` | Parallel array of full-adder rows (carry-save, one row per multiplier bit) with a final carry-propagate adder (FPGA carry chain or LUT ripple); Baugh-Wooley signed handling; mixed widths, per-operand signedness, operand swap | Simulation, Quartus sweep 8–128 bit, board, measured delay |
 | Tree multipliers — Wallace and Dadda | `multiplier/tree_multiplier` | Same partial products as the array, reduced column by column in log-depth stages of full/half adders (Wallace: greedy, Dadda: minimal adders to the 2-3-4-6-9-13… targets), then one carry-chain adder; schedule computed at elaboration; Baugh-Wooley signed handling; mixed widths | Simulation, Quartus sweep 8–128 bit, board, measured delay |
-| Software baseline — Nios V/m (RV32I, no multiply instructions) | `nios-v_software_baseline` | Nios V/m soft CPU system (32 KB on-chip RAM, JTAG UART, fabric cycle counter) running C: the compiler's `*` (libgcc shift-and-add) for 8–32 bit and a hand-written multi-word shift-and-add for 8–128 bit, signed & unsigned; cycles per product measured on the board and compared with the hardware designs | Board: 816 products checked, cycle counts 8–128 bit |
+| Software baseline — Nios V/m (RV32I, no multiply instructions) | `nios-v_software_baseline` | Nios V/m soft CPU system (32 KB on-chip RAM, JTAG UART, fabric cycle counter) running C: the compiler's `*` (libgcc; word-wise for 64/128 bit) and a hand-written multi-word shift-and-add, 8–128 bit, signed & unsigned; cycles per product measured on the board and compared with the hardware designs | Board: 960 products checked, cycle counts 8–128 bit |
 
 Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
 [sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
 [array multiplier](multiplier/array_multiplier/report/REPORT.md) ·
-[tree multipliers](multiplier/tree_multiplier/report/REPORT.md).
+[tree multipliers](multiplier/tree_multiplier/report/REPORT.md) ·
+[software baseline on Nios V/m](nios-v_software_baseline/report/REPORT.md).
 Results of each design are kept in its `results/` folder (simulation summary, resource/timing
 sweeps, board measurements, measured propagation delays).
 

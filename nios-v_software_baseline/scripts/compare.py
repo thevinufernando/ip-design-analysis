@@ -4,8 +4,8 @@
     python nios-v_software_baseline/scripts/compare.py
 
 For each square width W x W (8..128) and signedness it puts side by side:
-  * software: mean/min/max cycles of the hand-written shift-and-add (sa_*) and of
-    the C '*' (c_*, libgcc) from results/sw_baseline.csv (measured on the board),
+  * software: mean/min/max cycles of the C '*' (c_*, libgcc; the primary reference)
+    and of the hand-written shift-and-add (sa_*) from results/sw_baseline.csv (measured on the board),
   * hardware: latency / II measured by the on-board bench (board_results.csv of
     each design; 50 MHz) and area from the analysis sweeps (quartus_sweep.csv).
 Area of the software solution = the whole Nios V/m system (CPU + bus + JTAG UART
@@ -96,10 +96,18 @@ def main():
                 r = dict(base, hw_design=label, hw_latency_cycles=h["lat"], hw_latency_source=h["src"],
                          hw_ii_cycles=h["ii"],
                          hw_le=h["le"], hw_fit=h["fit"], hw_fmax_mhz=h["fmax"], hw_on_board=int(h["board"]))
-                ref = base["sw_sa_mean"]
-                r["speedup_vs_sa"] = round(ref / h["lat"], 1) if ref and h["lat"] else None
-                r["speedup_vs_c"] = (round(base["sw_c_mean"] / h["lat"], 1)
-                                     if base["sw_c_mean"] and h["lat"] else None)
+                c, sa_m = base["sw_c_mean"], base["sw_sa_mean"]
+                lat, ii, le = h["lat"], h["ii"], h["le"]
+                # primary reference: the compiler's '*' (what a programmer writes)
+                r["speedup_vs_c"] = round(c / lat, 1) if c and lat else None
+                r["throughput_ratio_vs_c"] = round(c / ii, 1) if c and ii else None
+                r["nios_le_per_hw_le"] = round(NIOS["system_le"] / le, 1) if le else None
+                r["hw_mops"] = round(CLK_MHZ / ii, 3) if ii else None
+                r["sw_c_mops"] = round(CLK_MHZ / c, 4) if c else None
+                r["throughput_per_le_ratio_vs_c"] = (
+                    round((CLK_MHZ / ii / le) / (CLK_MHZ / c / NIOS["system_le"]))
+                    if c and ii and le and h["fit"] == "ok" else None)
+                r["speedup_vs_sa"] = round(sa_m / lat, 1) if sa_m and lat else None
                 rows.append(r)
 
     with open(ROOT / "results" / "sw_vs_hw.csv", "w", newline="", encoding="utf-8") as f:
@@ -118,13 +126,14 @@ def main():
             if cc:
                 line += f"   C '*' {cc['net_mean']:>7} (min {cc['net_min']}, max {cc['net_max']})"
             print(line)
-    print("\nHardware vs software (unsigned rows):")
-    print(f"  {'W':>3} {'design':38} {'LEs':>6} {'L':>4} {'SW sa/L':>8} {'SW C/L':>7}")
+    print("\nHardware vs compiler '*' (unsigned rows):")
+    print(f"  {'W':>3} {'design':38} {'LEs':>6} {'L':>4} {'src':>7} {'C/L':>7} {'C/II':>7} {'tput/LE':>8}")
     for r in rows:
         if r["signed"]:
             continue
         print(f"  {r['width']:>3} {r['hw_design']:38} {str(r['hw_le']):>6} {str(r['hw_latency_cycles']):>4} "
-              f"{str(r['speedup_vs_sa']):>8} {str(r['speedup_vs_c']):>7}")
+              f"{str(r['hw_latency_source']):>7} {str(r['speedup_vs_c']):>7} "
+              f"{str(r['throughput_ratio_vs_c']):>7} {str(r['throughput_per_le_ratio_vs_c']):>8}")
     print(f"\ncompare: wrote results/sw_vs_hw.csv ({len(rows)} rows)")
 
 

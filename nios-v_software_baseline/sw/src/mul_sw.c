@@ -101,6 +101,7 @@ NOINLINE void sa_s128(const uint32_t *a, const uint32_t *b, uint32_t *p) { sa_wo
  * C '*' - what a programmer writes. The casts give the full 2W-bit product.
  * 8/16 bit: operands promote to int -> __mulsi3 (32x32 -> low 32).
  * 32 bit  : widened to 64 bit      -> __muldi3 (64x64 -> low 64).
+ * 64/128  : see c_words below.
  * ------------------------------------------------------------------------- */
 NOINLINE void c_u8 (const uint32_t *a, const uint32_t *b, uint32_t *p) { p[0] = (uint16_t)((uint8_t)a[0] * (uint8_t)b[0]); }
 NOINLINE void c_s8 (const uint32_t *a, const uint32_t *b, uint32_t *p) { p[0] = (uint16_t)((int8_t)a[0] * (int8_t)b[0]); }
@@ -116,13 +117,54 @@ NOINLINE void c_s32(const uint32_t *a, const uint32_t *b, uint32_t *p)
     int64_t r = (int64_t)(int32_t)a[0] * (int32_t)b[0];
     p[0] = (uint32_t)r; p[1] = (uint32_t)((uint64_t)r >> 32);
 }
-NOINLINE void c_u64lo(const uint32_t *a, const uint32_t *b, uint32_t *p)
+/* ---------------------------------------------------------------------------
+ * W = 32*N (64, 128) with C '*': schoolbook on 32-bit words.
+ *   acc += (uint64_t)a[i] * b[j]   at word i+j   (N*N calls of __muldi3)
+ * Signed (two's complement): the unsigned product of the bit patterns is
+ *   ua*ub = a*b + 2^W * (a<0 ? ub : 0) + 2^W * (b<0 ? ua : 0)   (mod 2^2W)
+ * so the operand of the other side is subtracted from the high half for each
+ * negative operand.
+ * ------------------------------------------------------------------------- */
+INLINE void c_words(const uint32_t *a, const uint32_t *b, uint32_t *p,
+                    const int N, const int sgn)
 {
-    uint64_t x = ((uint64_t)a[1] << 32) | a[0];
-    uint64_t y = ((uint64_t)b[1] << 32) | b[0];
-    uint64_t r = x * y;
-    p[0] = (uint32_t)r; p[1] = (uint32_t)(r >> 32);
+    uint32_t acc[8];
+#pragma GCC unroll 8
+    for (int i = 0; i < 2 * N; i++) acc[i] = 0;
+#pragma GCC unroll 8
+    for (int i = 0; i < N; i++) {
+        uint32_t carry = 0;
+#pragma GCC unroll 8
+        for (int j = 0; j < N; j++) {
+            uint64_t t = (uint64_t)a[i] * b[j] + acc[i + j] + carry;
+            acc[i + j] = (uint32_t)t;
+            carry = (uint32_t)(t >> 32);
+        }
+        acc[i + N] = carry;
+    }
+    if (sgn) {
+        for (int k = 0; k < 2; k++) {
+            const uint32_t *neg = k ? b : a, *oth = k ? a : b;
+            if (neg[N - 1] >> 31) {                 /* acc[N..2N-1] -= oth */
+                uint32_t borrow = 0;
+#pragma GCC unroll 8
+                for (int i = 0; i < N; i++) {
+                    uint32_t x = acc[N + i], y = oth[i];
+                    uint32_t d = x - y - borrow;
+                    borrow = (x < y) | ((x == y) & borrow);
+                    acc[N + i] = d;
+                }
+            }
+        }
+    }
+#pragma GCC unroll 8
+    for (int i = 0; i < 2 * N; i++) p[i] = acc[i];
 }
+
+NOINLINE void c_u64 (const uint32_t *a, const uint32_t *b, uint32_t *p) { c_words(a, b, p, 2, 0); }
+NOINLINE void c_s64 (const uint32_t *a, const uint32_t *b, uint32_t *p) { c_words(a, b, p, 2, 1); }
+NOINLINE void c_u128(const uint32_t *a, const uint32_t *b, uint32_t *p) { c_words(a, b, p, 4, 0); }
+NOINLINE void c_s128(const uint32_t *a, const uint32_t *b, uint32_t *p) { c_words(a, b, p, 4, 1); }
 
 NOINLINE void mul_nop(const uint32_t *a, const uint32_t *b, uint32_t *p)
 {

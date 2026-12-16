@@ -37,16 +37,22 @@ void sa_s64 (const uint32_t *a, const uint32_t *b, uint32_t *p);
 void sa_u128(const uint32_t *a, const uint32_t *b, uint32_t *p);
 void sa_s128(const uint32_t *a, const uint32_t *b, uint32_t *p);
 
-/* compiler '*' (libgcc), full 2W-bit product for W = 8, 16, 32 */
+/* compiler '*' (libgcc), full 2W-bit product */
 void c_u8  (const uint32_t *a, const uint32_t *b, uint32_t *p);
 void c_s8  (const uint32_t *a, const uint32_t *b, uint32_t *p);
 void c_u16 (const uint32_t *a, const uint32_t *b, uint32_t *p);
 void c_s16 (const uint32_t *a, const uint32_t *b, uint32_t *p);
 void c_u32 (const uint32_t *a, const uint32_t *b, uint32_t *p);
 void c_s32 (const uint32_t *a, const uint32_t *b, uint32_t *p);
-/* 64-bit: C has no 128-bit type on RV32 -> only the LOW 64 bits of the
- * product (uint64_t * uint64_t). Informational, not a full product. */
-void c_u64lo(const uint32_t *a, const uint32_t *b, uint32_t *p);
+/* 64/128 bit: C has no 128/256-bit integer type on RV32, so a programmer
+ * multiplies 32-bit words with '*' (each (uint64_t)x*y -> __muldi3) and adds
+ * the partial products (schoolbook, N*N word products); signed operands are
+ * corrected afterwards (subtract the other operand from the high half for
+ * each negative operand). */
+void c_u64 (const uint32_t *a, const uint32_t *b, uint32_t *p);
+void c_s64 (const uint32_t *a, const uint32_t *b, uint32_t *p);
+void c_u128(const uint32_t *a, const uint32_t *b, uint32_t *p);
+void c_s128(const uint32_t *a, const uint32_t *b, uint32_t *p);
 
 /* empty routine with the same signature: call + timer-read overhead */
 void mul_nop(const uint32_t *a, const uint32_t *b, uint32_t *p);
