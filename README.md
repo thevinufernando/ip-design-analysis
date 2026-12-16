@@ -26,6 +26,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Sequential shift-and-add v3 — radix 2^k | `multiplier/sequential_multiplier` (`rtl/v3_radix`) | k ∈ {1, 2, 4, 8} multiplier bits per cycle with k chained adders; spans v2 (k = 1) to the combinational array (k = W) | Simulation, Quartus sweep 8–128 bit, board |
 | Array multiplier (carry-save) | `multiplier/array_multiplier` | Parallel array of full-adder rows (carry-save, one row per multiplier bit) with a final carry-propagate adder (FPGA carry chain or LUT ripple); Baugh-Wooley signed handling; mixed widths, per-operand signedness, operand swap | Simulation, Quartus sweep 8–128 bit, board, measured delay |
 | Tree multipliers — Wallace and Dadda | `multiplier/tree_multiplier` | Same partial products as the array, reduced column by column in log-depth stages of full/half adders (Wallace: greedy, Dadda: minimal adders to the 2-3-4-6-9-13… targets), then one carry-chain adder; schedule computed at elaboration; Baugh-Wooley signed handling; mixed widths | Simulation, Quartus sweep 8–128 bit, board, measured delay |
+| Software baseline — Nios V/m (RV32I, no multiply instructions) | `nios-v_software_baseline` | Nios V/m soft CPU system (32 KB on-chip RAM, JTAG UART, fabric cycle counter) running C: the compiler's `*` (libgcc shift-and-add) for 8–32 bit and a hand-written multi-word shift-and-add for 8–128 bit, signed & unsigned; cycles per product measured on the board and compared with the hardware designs | Board: 816 products checked, cycle counts 8–128 bit |
 
 Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
 [sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
@@ -57,6 +58,7 @@ ip_design_analysis/
 │   ├── sequential_multiplier/   Quartus project (sequential multipliers: v1, v2, radix 2^k)
 │   ├── array_multiplier/        Quartus project (carry-save array multiplier)
 │   └── tree_multiplier/         Quartus project (Wallace / Dadda tree multipliers)
+├── nios-v_software_baseline/   Nios V/m system (Platform Designer script), C benchmark, scripts, results
 ├── divider/                     (planned)
 ├── matrix_multiplier/           (planned)
 └── docs/                        Diagrams and reference material
@@ -85,6 +87,8 @@ connects to the PC over the on-board USB-Blaster (JTAG).
 - Questa – Altera FPGA Starter Edition (with a valid license, `LM_LICENSE_FILE`)
 - Python 3.10+ (standard library; `matplotlib` for analysis plots — `pip install -r requirements.txt`)
 - Terasic DE0-Nano board with USB-Blaster driver installed (for on-board tests)
+- Ashling RiscFree IDE for Altera FPGAs (installed with Quartus; provides the RISC-V GCC,
+  CMake/make and the GDB server used by the Nios V software baseline)
 
 The scripts look for Quartus in `D:\Quartus_Prime_Lite\quartus`; set `QUARTUS_ROOTDIR` to
 use another location. Questa (`vlog`, `vsim`) must be on `PATH`.
@@ -124,6 +128,14 @@ reference model, and reports latency, initiation interval and throughput
 ```bash
 python common/scripts/build_board.py multiplier/shift_and_add_core --only probe_16x16_uu
 python common/host/delay_sweep.py multiplier/shift_and_add_core                # -> results/delay_results.csv
+```
+
+**6. Software baseline on Nios V/m** (board connected)
+```bash
+python nios-v_software_baseline/scripts/build_hw.py    # Platform Designer system + .sof
+python nios-v_software_baseline/scripts/build_sw.py    # BSP + app (rv32i, checked: no mul/div instructions)
+python nios-v_software_baseline/scripts/run_sw.py      # program, download, check products, cycle counts
+python nios-v_software_baseline/scripts/compare.py     # software vs hardware -> results/sw_vs_hw.csv
 ```
 
 ## License
