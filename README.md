@@ -8,7 +8,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 
 | IP block | Configurations | Status |
 |---|---|---|
-| Integer multiplier | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned | in progress |
+| Integer multiplier | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned | phase 1 complete ([overview](multiplier/README.md)) |
 | Integer divider | 8 / 16 / 32 / 64 / 128-bit | planned |
 | Matrix multiplier | 3×3, 5×5, 7×7 | planned |
 
@@ -33,6 +33,8 @@ Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/
 [array multiplier](multiplier/array_multiplier/report/REPORT.md) ·
 [tree multipliers](multiplier/tree_multiplier/report/REPORT.md) ·
 [software baseline on Nios V/m](nios-v_software_baseline/report/REPORT.md).
+Cross-design comparison of all multipliers and the software baseline:
+[multiplier analysis](multiplier/analysis/ANALYSIS_REPORT.md).
 Results of each design are kept in its `results/` folder (simulation summary, resource/timing
 sweeps, board measurements, measured propagation delays).
 
@@ -55,6 +57,8 @@ ip_design_analysis/
 │   ├── scripts/                 Simulation runner, Quartus sweep, board build and programming
 │   └── sim/                     Testbenches of the shared bench
 ├── multiplier/
+│   ├── README.md                Overview of the multiplier architectures
+│   ├── analysis/                Cross-design analysis (report, merged summary.csv, figures)
 │   ├── shift_and_add_core/      Quartus project (combinational shift-and-add multipliers)
 │   ├── sequential_multiplier/   Quartus project (sequential multipliers: v1, v2, radix 2^k)
 │   ├── array_multiplier/        Quartus project (carry-save array multiplier)
@@ -137,6 +141,11 @@ python nios-v_software_baseline/scripts/build_hw.py    # Platform Designer syste
 python nios-v_software_baseline/scripts/build_sw.py    # BSP + app (rv32i, checked: no mul/div instructions)
 python nios-v_software_baseline/scripts/run_sw.py      # program, download, check products, cycle counts
 python nios-v_software_baseline/scripts/compare.py     # software vs hardware -> results/sw_vs_hw.csv
+```
+
+**7. Cross-design analysis** (merges every `results/` folder, redraws the figures)
+```bash
+python multiplier/analysis/make_analysis.py           # -> multiplier/analysis/summary.csv, figures/
 ```
 
 ## License
