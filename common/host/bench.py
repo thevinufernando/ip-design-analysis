@@ -14,6 +14,8 @@ For each configuration:
   5. derived: latency (cycles, ns), initiation interval II, throughput
      (ops/cycle, Mops/s at the board clock)
   6. results/board/<name>.json + one row in results/board_results.csv
+Matrix multipliers (DUT_MATMUL) use the matrix mode of bench_matmul.py instead of
+steps 3-5 (one vector = one k-slice, one result = one row of C).
 
 Examples (repository root, board connected):
   python common/host/bench.py multiplier/shift_and_add_core
@@ -213,6 +215,18 @@ def run_config(pdir: Path, cfg: dict, args, link_factory) -> dict:
         link.write(R.A_SCRATCH, 0xA5A55A5A)
         assert link.read(R.A_SCRATCH) == 0xA5A55A5A, "scratch register read-back failed"
         link.write(R.A_CTRL, R.CTRL_CLEAR | R.CTRL_DUT_RESET)
+
+        if dut.code == R.DUT_MATMUL:     # matrix multipliers: matrix mode (bench_matmul.py)
+            import bench_matmul
+            out.update(bench_matmul.run(link, dut, rng, args))
+            out["runtime_s"] = round(time.time() - t0, 1)
+            print(f"  {out['status']}: {out['matrices_checked']} matrices / {out['vectors_checked']} rows "
+                  f"checked, {out['errors']} error(s); latency {out['latency_cycles']} cyc = "
+                  f"{out['latency_ns']:.0f} ns, one matrix every {out['ii_cycles']:g} cyc -> "
+                  f"{out['throughput_mops']:.2f} M matrices/s")
+            for e in out["error_samples"][:5]:
+                print("    " + e)
+            return out
 
         br = BenchRunner(link, dut)
         # ---------------------------------------------------- single ops

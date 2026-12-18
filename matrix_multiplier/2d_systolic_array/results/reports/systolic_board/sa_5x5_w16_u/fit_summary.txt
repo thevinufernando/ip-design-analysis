@@ -1,0 +1,16 @@
+Fitter Status : Successful - Sat Dec 19 03:58:38 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : systolic_board
+Top-level Entity Name : systolic_board_top
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 20,383 / 22,320 ( 91 % )
+    Total combinational functions : 19,800 / 22,320 ( 89 % )
+    Dedicated logic registers : 5,156 / 22,320 ( 23 % )
+Total registers : 5156
+Total pins : 11 / 154 ( 7 % )
+Total virtual pins : 0
+Total memory bits : 93,952 / 608,256 ( 15 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )

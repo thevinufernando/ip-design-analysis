@@ -1,0 +1,53 @@
+{
+  "description": "Cost/timing sweep of the 2D output-stationary systolic matrix multiplier (analysis revision). 8-bit elements: N = 3, 5, 7; 16-bit elements: N = 3, 5 (7 x 7 x 16 bit needs ~36k LEs and does not fit the EP4CE22: estimate from synthesis only). Signed at 3 and 7 (8 bit) and 3 and 5 (16 bit). fast_sta. AUTO_SHIFT_REGISTER_RECOGNITION OFF (setup_project.tcl); the default-ON sweep is in results/quartus_sweep_shiftreg_ram.csv.",
+  "revision": "2d_systolic_array",
+  "results": "results/quartus_sweep.csv",
+  "fast_sta": true,
+  "configs": [
+    {
+      "N": 3,
+      "W": 8,
+      "SIGNED": 0
+    },
+    {
+      "N": 5,
+      "W": 8,
+      "SIGNED": 0
+    },
+    {
+      "N": 7,
+      "W": 8,
+      "SIGNED": 0
+    },
+    {
+      "N": 3,
+      "W": 8,
+      "SIGNED": 1
+    },
+    {
+      "N": 7,
+      "W": 8,
+      "SIGNED": 1
+    },
+    {
+      "N": 3,
+      "W": 16,
+      "SIGNED": 0
+    },
+    {
+      "N": 3,
+      "W": 16,
+      "SIGNED": 1
+    },
+    {
+      "N": 5,
+      "W": 16,
+      "SIGNED": 0
+    },
+    {
+      "N": 5,
+      "W": 16,
+      "SIGNED": 1
+    }
+  ]
+}

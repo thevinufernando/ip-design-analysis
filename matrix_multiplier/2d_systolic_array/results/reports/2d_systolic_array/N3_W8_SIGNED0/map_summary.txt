@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Sat Dec 19 03:42:52 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : 2d_systolic_array
+Top-level Entity Name : systolic_array
+Family : Cyclone IV E
+Total logic elements : 1,934
+    Total combinational functions : 1,694
+    Dedicated logic registers : 796
+Total registers : 796
+Total pins : 1
+Total virtual pins : 107
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 0

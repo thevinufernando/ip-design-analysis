@@ -10,7 +10,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 |---|---|---|
 | Integer multiplier | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned | phase 1 complete ([overview](multiplier/README.md)) |
 | Integer divider | 8 / 16 / 32 / 64 / 128-bit dividend and divisor (mixed widths), signed & unsigned | phase 1 complete ([overview](divider/README.md)) |
-| Matrix multiplier | 3×3, 5×5, 7×7 | planned |
+| Matrix multiplier | 3×3, 5×5, 7×7, 8- and 16-bit elements, signed & unsigned | in progress |
 
 **Target:** Terasic DE0-Nano — Intel/Altera Cyclone IV E `EP4CE22F17C6N` (22,320 LEs, 50 MHz)
 **HDL:** SystemVerilog
@@ -31,6 +31,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Sequential dividers — restoring, non-restoring, radix 2^k | `divider/sequential_divider` | One divider stage reused over clock cycles: restoring (subtract, keep or restore; WN + 1 cycles), non-restoring (add or subtract by the remainder's sign, one correction cycle; WN + 2 cycles) and radix 2^k (k chained non-restoring steps per cycle; WN/k + 2 cycles); mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
 | Pipelined array divider (restoring) | `divider/array_divider` | The restoring array (trimmed first rows) cut into pipeline stages every 1, 2, 4 or 8 rows: one division per clock cycle, latency WN/k + 2 cycles; divisor bit length carried down the pipeline for the trimmed rows; mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
 | Multiplicative dividers — Newton–Raphson, Goldschmidt | `divider/multiplicative_divider` | Division by reciprocal approximation: normalize the divisor, table estimate of 1/d, iterations that double the correct bits (Newton–Raphson: one shared multiplier; Goldschmidt: two multipliers in parallel), then an exact remainder correction; reuses the Dadda tree or the sequential radix-16 multiplier; mixed widths, signed, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
+| 2D systolic array matrix multiplier (N × N) | `matrix_multiplier/2d_systolic_array` | Output-stationary systolic array of N × N processing elements, each with a reused Dadda tree multiplier and an accumulator; A flows right and B flows down with a skew so that A[i][k] and B[k][j] meet in PE(i, j); one matrix every N cycles, latency 3N + 2; N = 3, 5, 7, 8- or 16-bit elements (16-bit: N ≤ 5), signed or unsigned | Simulation, Quartus sweep, board (N = 3, 5, 7 at 8 bit; 3, 5 at 16 bit) |
 
 Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
 [sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
@@ -80,7 +81,8 @@ ip_design_analysis/
 │   ├── multiplicative_divider/    Quartus project (Newton–Raphson and Goldschmidt dividers)
 │   ├── shift_and_substract_core/  Quartus project (combinational shift-and-subtract divider)
 │   └── sequential_divider/        Quartus project (sequential restoring / non-restoring / radix 2^k dividers)
-├── matrix_multiplier/           (planned)
+├── matrix_multiplier/
+│   └── 2d_systolic_array/         Quartus project (2D output-stationary systolic array)
 └── docs/                        Diagrams and reference material
 ```
 

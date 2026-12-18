@@ -1,0 +1,16 @@
+Fitter Status : Successful - Sat Dec 19 03:43:19 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : 2d_systolic_array
+Top-level Entity Name : systolic_array
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 4,988 / 22,320 ( 22 % )
+    Total combinational functions : 4,711 / 22,320 ( 21 % )
+    Dedicated logic registers : 2,160 / 22,320 ( 10 % )
+Total registers : 2160
+Total pins : 1 / 154 ( < 1 % )
+Total virtual pins : 180
+Total memory bits : 0 / 608,256 ( 0 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )

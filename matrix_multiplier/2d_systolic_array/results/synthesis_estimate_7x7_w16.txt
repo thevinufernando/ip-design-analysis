@@ -1,0 +1,7 @@
+2d_systolic_array, N=7 W=16 SIGNED=0 - Analysis & Synthesis only (2026-12-19, Quartus 25.1std Lite)
+Total logic elements            37,761   (EP4CE22: 22,320 -> 169 %, does not fit; not fitted)
+Total combinational functions   35,297
+Dedicated logic registers        7,838
+Total memory bits                    0
+Embedded Multiplier 9-bit            0
+Constraint: 16-bit elements are supported for N <= 5 on this device.

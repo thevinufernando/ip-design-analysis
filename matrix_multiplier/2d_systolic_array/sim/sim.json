@@ -1,0 +1,22 @@
+{
+  "description": "Questa regression for the 2D output-stationary systolic matrix multiplier (Dadda tree multipliers reused from multiplier/tree_multiplier)",
+  "results": "../results/sim_summary.csv",
+  "testbenches": {
+    "tb_systolic": {
+      "description": "N = 3, 5, 7 x element width 8 / 16 x signed / unsigned",
+      "sources": [
+        "../../../multiplier/tree_multiplier/rtl/tree_mult_core.sv",
+        "../../../multiplier/tree_multiplier/rtl/tree_mult.sv",
+        "../rtl/sa_pe.sv",
+        "../rtl/systolic_mm.sv",
+        "tb/tb_systolic.sv"
+      ],
+      "top": "tb_systolic",
+      "sweep": {
+        "N":      [3, 5, 7],
+        "W":      [8, 16],
+        "SIGNED": [0, 1]
+      }
+    }
+  }
+}
