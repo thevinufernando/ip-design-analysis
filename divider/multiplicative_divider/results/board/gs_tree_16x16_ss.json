@@ -1,0 +1,69 @@
+{
+  "name": "gs_tree_16x16_ss",
+  "config": {
+    "name": "gs_tree_16x16_ss",
+    "WN": 16,
+    "WD": 16,
+    "SIGNED": 1,
+    "ALGO": 1,
+    "MULT_ARCH": 0
+  },
+  "sof": "D:\\Projects\\ip_design_analysis\\divider\\multiplicative_divider\\output_files\\board\\gs_tree_16x16_ss.sof",
+  "timestamp": "2026-12-19T00:38:41",
+  "dut": {
+    "code": 2,
+    "variant": 50,
+    "a_signed": true,
+    "wa": 16,
+    "b_signed": true,
+    "wb": 16,
+    "param": 0,
+    "clk_hz": 50000000,
+    "vec_aw": 8,
+    "res_words": 1,
+    "opw_words": 1,
+    "version": 2,
+    "wp": 32
+  },
+  "status": "PASS",
+  "vectors_checked": 1169,
+  "errors": 0,
+  "error_samples": [],
+  "latency_cycles": 17,
+  "latency_ns": 340.0,
+  "ii_cycles": 15.43921568627451,
+  "expected_cycles": null,
+  "ops_per_cycle": 0.064991114496065,
+  "throughput_mops": 3.238506477012954,
+  "bursts": [
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 3939,
+      "first_latency": 1,
+      "stall_cycles": 3667
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 3960,
+      "first_latency": 17,
+      "stall_cycles": 3688
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 4007,
+      "first_latency": 16,
+      "stall_cycles": 3735
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 4007,
+      "first_latency": 16,
+      "stall_cycles": 3735
+    }
+  ],
+  "runtime_s": 9.7
+}

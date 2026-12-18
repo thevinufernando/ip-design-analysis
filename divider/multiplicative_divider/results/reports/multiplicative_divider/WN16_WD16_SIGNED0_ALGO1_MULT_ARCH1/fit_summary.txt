@@ -1,0 +1,16 @@
+Fitter Status : Successful - Fri Dec 18 23:36:28 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : multiplicative_divider
+Top-level Entity Name : multiplicative_divider
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 1,230 / 22,320 ( 6 % )
+    Total combinational functions : 1,098 / 22,320 ( 5 % )
+    Dedicated logic registers : 478 / 22,320 ( 2 % )
+Total registers : 478
+Total pins : 1 / 154 ( < 1 % )
+Total virtual pins : 69
+Total memory bits : 0 / 608,256 ( 0 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )

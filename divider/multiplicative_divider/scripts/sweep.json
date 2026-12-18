@@ -1,0 +1,155 @@
+{
+  "description": "Cost/timing sweep of the multiplicative dividers (analysis revision): Newton-Raphson (ALGO 0, one multiplier) and Goldschmidt (ALGO 1, two multipliers) with the reused Dadda tree (MULT_ARCH 0) or sequential radix-16 multiplier (MULT_ARCH 1). W/W 8-32 all four combinations; 64/64 without Goldschmidt + two Dadda trees (~26k LEs, does not fit); 128-bit only with the sequential multiplier; mixed widths and signed comparisons. fast_sta: scripted timing only.",
+  "revision": "multiplicative_divider",
+  "results": "results/quartus_sweep.csv",
+  "fast_sta": true,
+  "configs": [
+    {
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 0
+    },
+    {
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 0
+    },
+    {
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 0
+    },
+    {
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 0
+    },
+    {
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 0
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 0
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 0
+    },
+    {
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 8,
+      "WD": 128,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 128,
+      "WD": 8,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "ALGO": 0,
+      "MULT_ARCH": 0
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    }
+  ]
+}

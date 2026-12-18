@@ -30,6 +30,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Shift-and-subtract divider, combinational (WN / WD) | `divider/shift_and_substract_core` | Restoring array divider: one trial subtraction per dividend bit, the borrow selects the next partial remainder; first stages trimmed to the dividend bits available; mixed widths; signed by sign-magnitude; RISC-V/C rules (truncating quotient, divide-by-zero and overflow results) | Simulation, Quartus sweep 8–128 bit, board 8–128 bit, measured delay |
 | Sequential dividers — restoring, non-restoring, radix 2^k | `divider/sequential_divider` | One divider stage reused over clock cycles: restoring (subtract, keep or restore; WN + 1 cycles), non-restoring (add or subtract by the remainder's sign, one correction cycle; WN + 2 cycles) and radix 2^k (k chained non-restoring steps per cycle; WN/k + 2 cycles); mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
 | Pipelined array divider (restoring) | `divider/array_divider` | The restoring array (trimmed first rows) cut into pipeline stages every 1, 2, 4 or 8 rows: one division per clock cycle, latency WN/k + 2 cycles; divisor bit length carried down the pipeline for the trimmed rows; mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
+| Multiplicative dividers — Newton–Raphson, Goldschmidt | `divider/multiplicative_divider` | Division by reciprocal approximation: normalize the divisor, table estimate of 1/d, iterations that double the correct bits (Newton–Raphson: one shared multiplier; Goldschmidt: two multipliers in parallel), then an exact remainder correction; reuses the Dadda tree or the sequential radix-16 multiplier; mixed widths, signed, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
 
 Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
 [sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
@@ -69,6 +70,7 @@ ip_design_analysis/
 ├── nios-v_software_baseline/   Nios V/m system (Platform Designer script), C benchmark, scripts, results
 ├── divider/
 │   ├── array_divider/             Quartus project (pipelined restoring array divider)
+│   ├── multiplicative_divider/    Quartus project (Newton–Raphson and Goldschmidt dividers)
 │   ├── shift_and_substract_core/  Quartus project (combinational shift-and-subtract divider)
 │   └── sequential_divider/        Quartus project (sequential restoring / non-restoring / radix 2^k dividers)
 ├── matrix_multiplier/           (planned)

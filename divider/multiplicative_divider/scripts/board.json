@@ -1,0 +1,129 @@
+{
+  "description": "Board builds of the multiplicative dividers (DE0-Nano, 50 MHz, single-cycle paths): Newton-Raphson / Goldschmidt with the Dadda tree (up to 64 bit) or the sequential radix-16 multiplier (up to 128 bit). Latency depends on the data (0-1 correction steps): no EXPECT_L, the bench measures it.",
+  "revision": "multiplicative_divider_board",
+  "builds_csv": "results/board_builds.csv",
+  "results_csv": "results/board_results.csv",
+  "fast_sta": true,
+  "configs": [
+    {
+      "name": "nr_tree_8x8_ss",
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 1,
+      "ALGO": 0,
+      "MULT_ARCH": 0
+    },
+    {
+      "name": "gs_seq_8x8_uu",
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    },
+    {
+      "name": "nr_tree_16x16_uu",
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 0
+    },
+    {
+      "name": "gs_tree_16x16_ss",
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 1,
+      "ALGO": 1,
+      "MULT_ARCH": 0
+    },
+    {
+      "name": "nr_tree_32x32_uu",
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 0
+    },
+    {
+      "name": "gs_tree_32x32_uu",
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 0
+    },
+    {
+      "name": "nr_seq_32x32_ss",
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "name": "gs_seq_32x32_uu",
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    },
+    {
+      "name": "nr_tree_64x64_uu",
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 0
+    },
+    {
+      "name": "nr_seq_64x64_ss",
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 1,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "name": "gs_seq_64x64_uu",
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    },
+    {
+      "name": "nr_seq_128x128_uu",
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "name": "gs_seq_128x128_ss",
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 1,
+      "ALGO": 1,
+      "MULT_ARCH": 1
+    },
+    {
+      "name": "nr_seq_8x128_uu",
+      "WN": 8,
+      "WD": 128,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    },
+    {
+      "name": "nr_seq_128x8_uu",
+      "WN": 128,
+      "WD": 8,
+      "SIGNED": 0,
+      "ALGO": 0,
+      "MULT_ARCH": 1
+    }
+  ]
+}
