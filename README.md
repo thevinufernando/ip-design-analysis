@@ -9,7 +9,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | IP block | Configurations | Status |
 |---|---|---|
 | Integer multiplier | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned | phase 1 complete ([overview](multiplier/README.md)) |
-| Integer divider | 8 / 16 / 32 / 64 / 128-bit | planned |
+| Integer divider | 8 / 16 / 32 / 64 / 128-bit dividend and divisor (mixed widths), signed & unsigned | in progress |
 | Matrix multiplier | 3×3, 5×5, 7×7 | planned |
 
 **Target:** Terasic DE0-Nano — Intel/Altera Cyclone IV E `EP4CE22F17C6N` (22,320 LEs, 50 MHz)
@@ -27,6 +27,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Array multiplier (carry-save) | `multiplier/array_multiplier` | Parallel array of full-adder rows (carry-save, one row per multiplier bit) with a final carry-propagate adder (FPGA carry chain or LUT ripple); Baugh-Wooley signed handling; mixed widths, per-operand signedness, operand swap | Simulation, Quartus sweep 8–128 bit, board, measured delay |
 | Tree multipliers — Wallace and Dadda | `multiplier/tree_multiplier` | Same partial products as the array, reduced column by column in log-depth stages of full/half adders (Wallace: greedy, Dadda: minimal adders to the 2-3-4-6-9-13… targets), then one carry-chain adder; schedule computed at elaboration; Baugh-Wooley signed handling; mixed widths | Simulation, Quartus sweep 8–128 bit, board, measured delay |
 | Software baseline — Nios V/m (RV32I, no multiply instructions) | `nios-v_software_baseline` | Nios V/m soft CPU system (32 KB on-chip RAM, JTAG UART, fabric cycle counter) running C: the compiler's `*` (libgcc; word-wise for 64/128 bit) and a hand-written multi-word shift-and-add, 8–128 bit, signed & unsigned; cycles per product measured on the board and compared with the hardware designs | Board: 960 products checked, cycle counts 8–128 bit |
+| Shift-and-subtract divider, combinational (WN / WD) | `divider/shift_and_substract_core` | Restoring array divider: one trial subtraction per dividend bit, the borrow selects the next partial remainder; first stages trimmed to the dividend bits available; mixed widths; signed by sign-magnitude; RISC-V/C rules (truncating quotient, divide-by-zero and overflow results) | Simulation, Quartus sweep 8–128 bit, board 8–128 bit, measured delay |
 
 Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
 [sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
@@ -64,7 +65,9 @@ ip_design_analysis/
 │   ├── array_multiplier/        Quartus project (carry-save array multiplier)
 │   └── tree_multiplier/         Quartus project (Wallace / Dadda tree multipliers)
 ├── nios-v_software_baseline/   Nios V/m system (Platform Designer script), C benchmark, scripts, results
-├── divider/                     (planned)
+├── divider/
+│   ├── shift_and_substract_core/  Quartus project (combinational shift-and-subtract divider)
+│   └── sequential_divider/        Quartus project (sequential restoring / non-restoring dividers, planned)
 ├── matrix_multiplier/           (planned)
 └── docs/                        Diagrams and reference material
 ```

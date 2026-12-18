@@ -24,6 +24,13 @@ Examples (repository root):
 
 A sweep file may also hold "configs": [{"WA": 8, "WB": 128, ...}, ...] - explicit
 parameter sets added to the cartesian product of "sweep".
+
+--fast-sta (or "fast_sta": true in the sweep file) skips the default Timing
+Analyzer flow and takes fmax_slow_85c_mhz / fmax_slow_0c_mhz from
+sta_metrics.tcl instead. The default flow's reports enumerate failing paths,
+which explodes for very long combinational chains (128-bit combinational
+divider: 40+ min, >30 GB RAM); the scripted analysis takes seconds and gave
+identical Fmax for all 278 previously compared configurations.
 """
 from __future__ import annotations
 
@@ -107,6 +114,8 @@ def main() -> int:
     ap.add_argument("--config", default="scripts/sweep.json",
                     help="sweep description, relative to the project (default scripts/sweep.json)")
     ap.add_argument("--dry-run", action="store_true", help="list the configurations only")
+    ap.add_argument("--fast-sta", action="store_true",
+                    help="skip the default Timing Analyzer flow; Fmax from sta_metrics.tcl")
     args = ap.parse_args()
 
     pdir = args.project_dir.resolve()
@@ -114,6 +123,7 @@ def main() -> int:
     qpf = next(pdir.glob("*.qpf"))
     project = qpf.stem
     rev = args.revision or cfg.get("revision", project)
+    fast_sta = args.fast_sta or bool(cfg.get("fast_sta", False))
     overrides = {}
     for it in args.set:
         k, v = it.split("=", 1)
@@ -152,7 +162,8 @@ def main() -> int:
         print(f"--- {rev}: {config}", flush=True)
         kv = [f"{k}={v}" for k, v in params.items()]
         p = subprocess.run([q_sh, "-t", str(SCRIPTS / "quartus_compile_one.tcl"),
-                            str(pdir), project, rev, str(mfile), *kv],
+                            str(pdir), project, rev, str(mfile), *kv,
+                            *(["+nosta"] if fast_sta else [])],
                            capture_output=True, text=True)
         (rdir / "compile.log").write_text(p.stdout + p.stderr, encoding="utf-8")
         m = read_metrics(mfile)
@@ -162,14 +173,22 @@ def main() -> int:
                                 capture_output=True, text=True)
             (rdir / "sta_metrics.log").write_text(p2.stdout + p2.stderr, encoding="utf-8")
             m = read_metrics(mfile)
+            if fast_sta:     # Fmax summary columns from the scripted analysis
+                for c in ("85c", "0c"):
+                    if f"sta_slow_{c}_fmax_mhz" in m:
+                        m.setdefault(f"fmax_slow_{c}_mhz", m[f"sta_slow_{c}_fmax_mhz"])
         if not m:
             m = {"status": "script_error"}
         if m.get("status") != "ok":
             n_fail += 1
 
         # keep the human-readable summaries (renamed: *.summary is gitignored)
-        for ext, dst in ((".map.summary", "map_summary.txt"), (".fit.summary", "fit_summary.txt"),
-                         (".sta.summary", "sta_summary.txt")):
+        summaries = [(".map.summary", "map_summary.txt"), (".fit.summary", "fit_summary.txt")]
+        if fast_sta:     # no default timing run: a .sta.summary would be stale
+            (rdir / "sta_summary.txt").unlink(missing_ok=True)
+        else:
+            summaries.append((".sta.summary", "sta_summary.txt"))
+        for ext, dst in summaries:
             src = pdir / "output_files" / f"{rev}{ext}"
             if src.exists():
                 shutil.copyfile(src, rdir / dst)

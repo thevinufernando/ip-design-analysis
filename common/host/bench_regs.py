@@ -7,7 +7,8 @@ BENCH_MAGIC = 0xBE7C0001
 BRIDGE_MAGIC = 0x7A610001
 MIN_BENCH_VERSION = 2
 
-DUT_CODES = {0x01: "multiplier", 0x02: "divider", 0x03: "matmul"}
+DUT_MULTIPLIER, DUT_DIVIDER, DUT_MATMUL = 0x01, 0x02, 0x03     # DUT_INFO[31:24], bench_pkg.sv
+DUT_CODES = {DUT_MULTIPLIER: "multiplier", DUT_DIVIDER: "divider", DUT_MATMUL: "matmul"}
 
 A_ID = 0x0000
 A_DUT_INFO = 0x0001      # [31:24] code [23:16] variant [15] A signed [8:0] A width

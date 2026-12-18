@@ -1,0 +1,33 @@
+{
+  "description": "Board builds of the combinational shift-and-subtract divider (DE0-Nano, 50 MHz). Operand A = dividend (WN), B = divisor (WD), result {r, q}. COMB_CYCLES = ceil(1.2 x analysis critical path / 20 ns); build_board.py requires setup+hold slack >= 0. PROBE=1 builds measure the real propagation delay (common/host/delay_sweep.py); the probe window is 160 ns, so only dividers with a path well below that are probed. fast_sta: the default Timing Analyzer flow explodes on the longest chains (see quartus_sweep.py); slack comes from sta_metrics.tcl.",
+  "revision": "shift_and_substract_board",
+  "builds_csv": "results/board_builds.csv",
+  "results_csv": "results/board_results.csv",
+  "fast_sta": true,
+  "configs": [
+    {"name": "div_8x8_uu",         "WN": 8,   "WD": 8,  "SIGNED": 0, "ARCH": 1, "COMB_CYCLES": 1},
+    {"name": "div_8x8_ss",         "WN": 8,   "WD": 8,  "SIGNED": 1, "ARCH": 1, "COMB_CYCLES": 2},
+    {"name": "div_16x16_uu",       "WN": 16,  "WD": 16, "SIGNED": 0, "ARCH": 1, "COMB_CYCLES": 3},
+    {"name": "div_16x16_ss",       "WN": 16,  "WD": 16, "SIGNED": 1, "ARCH": 1, "COMB_CYCLES": 3},
+    {"name": "div_32x32_uu",       "WN": 32,  "WD": 32, "SIGNED": 0, "ARCH": 1, "COMB_CYCLES": 7},
+    {"name": "div_32x32_ss",       "WN": 32,  "WD": 32, "SIGNED": 1, "ARCH": 1, "COMB_CYCLES": 7},
+    {"name": "div_32x32_uu_arch0", "WN": 32,  "WD": 32, "SIGNED": 0, "ARCH": 0, "COMB_CYCLES": 9},
+    {"name": "div_64x64_uu",       "WN": 64,  "WD": 64, "SIGNED": 0, "ARCH": 1, "COMB_CYCLES": 19},
+    {"name": "div_64x64_ss",       "WN": 64,  "WD": 64, "SIGNED": 1, "ARCH": 1, "COMB_CYCLES": 20},
+    {"name": "div_32x8_uu",        "WN": 32,  "WD": 8,  "SIGNED": 0, "ARCH": 1, "COMB_CYCLES": 5},
+    {"name": "div_8x32_uu",        "WN": 8,   "WD": 32, "SIGNED": 0, "ARCH": 1, "COMB_CYCLES": 2},
+    {"name": "div_64x16_ss",       "WN": 64,  "WD": 16, "SIGNED": 1, "ARCH": 1, "COMB_CYCLES": 13},
+    {"name": "div_16x64_ss",       "WN": 16,  "WD": 64, "SIGNED": 1, "ARCH": 1, "COMB_CYCLES": 3},
+    {"name": "div_128x16_uu",      "WN": 128, "WD": 16, "SIGNED": 0, "ARCH": 1, "COMB_CYCLES": 25},
+    {"name": "div_128x64_uu",      "WN": 128, "WD": 64, "SIGNED": 0, "ARCH": 1, "COMB_CYCLES": 45},
+
+    {"name": "probe_8x8_uu",         "WN": 8,  "WD": 8,  "SIGNED": 0, "ARCH": 1, "PROBE": 1},
+    {"name": "probe_16x16_uu",       "WN": 16, "WD": 16, "SIGNED": 0, "ARCH": 1, "PROBE": 1},
+    {"name": "probe_32x32_uu",       "WN": 32, "WD": 32, "SIGNED": 0, "ARCH": 1, "PROBE": 1},
+    {"name": "probe_32x32_ss",       "WN": 32, "WD": 32, "SIGNED": 1, "ARCH": 1, "PROBE": 1},
+    {"name": "probe_32x32_uu_arch0", "WN": 32, "WD": 32, "SIGNED": 0, "ARCH": 0, "PROBE": 1},
+    {"name": "probe_32x8_uu",        "WN": 32, "WD": 8,  "SIGNED": 0, "ARCH": 1, "PROBE": 1},
+    {"name": "probe_8x32_uu",        "WN": 8,  "WD": 32, "SIGNED": 0, "ARCH": 1, "PROBE": 1},
+    {"name": "probe_16x64_uu",       "WN": 16, "WD": 64, "SIGNED": 0, "ARCH": 1, "PROBE": 1}
+  ]
+}

@@ -78,6 +78,9 @@ def main() -> int:
     ap.add_argument("project_dir", type=Path)
     ap.add_argument("--only", help="comma separated configuration names")
     ap.add_argument("--list", action="store_true", help="list configurations and exit")
+    ap.add_argument("--fast-sta", action="store_true",
+                    help="skip the default Timing Analyzer flow (slack comes from sta_metrics.tcl "
+                         "anyway); needed for very long combinational chains, see quartus_sweep.py")
     args = ap.parse_args()
 
     pdir = args.project_dir.resolve()
@@ -89,6 +92,7 @@ def main() -> int:
 
     project = next(pdir.glob("*.qpf")).stem
     rev = cfg["revision"]
+    fast_sta = args.fast_sta or bool(cfg.get("fast_sta", False))
     q_sh, q_sta = quartus_exe("quartus_sh"), quartus_exe("quartus_sta")
     sof_dir = pdir / "output_files" / "board"
     sof_dir.mkdir(parents=True, exist_ok=True)
@@ -107,7 +111,8 @@ def main() -> int:
 
         write_board_sdc(pdir, int(params.get("COMB_CYCLES", "1")), params.get("PROBE", "0") == "1")
         p = subprocess.run([q_sh, "-t", str(SCRIPTS / "quartus_compile_one.tcl"), str(pdir), project, rev,
-                            str(mfile), *[f"{k}={v}" for k, v in params.items()], "+asm"],
+                            str(mfile), *[f"{k}={v}" for k, v in params.items()], "+asm",
+                            *(["+nosta"] if fast_sta else [])],
                            capture_output=True, text=True)
         (rdir / "compile.log").write_text(p.stdout + p.stderr, encoding="utf-8")
         m = read_metrics(mfile)

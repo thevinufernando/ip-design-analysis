@@ -1,0 +1,16 @@
+Fitter Status : Successful - Fri Dec 18 16:00:34 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : shift_and_substract_board
+Top-level Entity Name : shift_and_substract_board_top
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 2,433 / 22,320 ( 11 % )
+    Total combinational functions : 2,215 / 22,320 ( 10 % )
+    Dedicated logic registers : 1,444 / 22,320 ( 6 % )
+Total registers : 1444
+Total pins : 11 / 154 ( 7 % )
+Total virtual pins : 0
+Total memory bits : 41,216 / 608,256 ( 7 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 1 / 4 ( 25 % )

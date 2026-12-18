@@ -4,8 +4,13 @@
 # ----------------------------------------------------------------------------
 # Normally called by quartus_sweep.py:
 #   quartus_sh -t quartus_compile_one.tcl <proj_dir> <project> <revision>
-#                 <metrics_file> [NAME=VALUE ...] [+asm]
+#                 <metrics_file> [NAME=VALUE ...] [+asm] [+nosta]
 # "+asm" also runs the Assembler (needed for a programming file, .sof).
+# "+nosta" skips the default Timing Analyzer flow: its reports enumerate the
+#   failing paths, which explodes for very long combinational chains (128-bit
+#   combinational divider: 40+ min and >30 GB RAM). quartus_sweep.py then
+#   takes Fmax from sta_metrics.tcl (identical numbers for single-clock
+#   analysis revisions: 278 of 278 compared configurations matched).
 #
 # Flow: set top-level parameters -> Analysis&Synthesis -> Fitter -> Timing
 # Analyzer.  Parameters are removed from the .qsf again afterwards so the
@@ -19,8 +24,15 @@ package require ::quartus::report
 lassign $quartus(args) proj_dir proj rev metrics_file
 set params {}
 set do_asm 0
+set do_sta 1
 foreach arg [lrange $quartus(args) 4 end] {
-    if {$arg eq "+asm"} { set do_asm 1 } else { lappend params $arg }
+    if {$arg eq "+asm"} {
+        set do_asm 1
+    } elseif {$arg eq "+nosta"} {
+        set do_sta 0
+    } else {
+        lappend params $arg
+    }
 }
 
 cd $proj_dir
@@ -51,7 +63,7 @@ if {$status eq "ok"} {
     dict set m time_fit_s $dt
     if {$rc} { set status fit_failed; dict set m error [string range $err 0 200] }
 }
-if {$status eq "ok"} {
+if {$status eq "ok" && $do_sta} {
     lassign [run_tool sta] rc dt err
     dict set m time_sta_s $dt
     if {$rc} { set status sta_failed; dict set m error [string range $err 0 200] }

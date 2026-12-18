@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Fri Dec 18 13:52:21 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : shift_and_substract_core
+Top-level Entity Name : shift_and_substract_core
+Family : Cyclone IV E
+Total logic elements : 2,501
+    Total combinational functions : 2,365
+    Dedicated logic registers : 272
+Total registers : 272
+Total pins : 1
+Total virtual pins : 272
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 0

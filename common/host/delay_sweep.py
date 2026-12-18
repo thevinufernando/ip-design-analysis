@@ -43,7 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 sys.path.insert(0, str(HERE))
 import bench_regs as R  # noqa: E402
-from bench import DutInfo, corners, from_words, golden, words  # noqa: E402
+from bench import DutInfo, corners, from_words, golden, rand_pair, words  # noqa: E402
 from fpga_link import FpgaLink, FpgaLinkError  # noqa: E402
 from program_fpga import program  # noqa: E402
 
@@ -164,7 +164,7 @@ def sweep_config(pdir: Path, cfg: dict, args) -> dict:
 
         def vector_set(k: int) -> list[tuple[int, int]]:
             pairs = [(a, b) for a in corners(dut.wa) for b in corners(dut.wb)] if k == 0 else []
-            pairs += [(rng.getrandbits(dut.wa), rng.getrandbits(dut.wb)) for _ in range(depth - len(pairs))]
+            pairs += [rand_pair(rng, dut) for _ in range(depth - len(pairs))]
             return pairs
 
         # ---------------------------------------------------- coarse sweep

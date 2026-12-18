@@ -63,7 +63,8 @@ class DutInfo:
     def __str__(self) -> str:
         sa = "s" if self.a_signed else "u"
         sb = "s" if self.b_signed else "u"
-        return (f"{R.DUT_CODES.get(self.code, hex(self.code))} {self.wa}{sa} x {self.wb}{sb} "
+        op = "/" if self.code == R.DUT_DIVIDER else "x"
+        return (f"{R.DUT_CODES.get(self.code, hex(self.code))} {self.wa}{sa} {op} {self.wb}{sb} "
                 f"variant=0x{self.variant:02x} param={self.param} clk={self.clk_hz / 1e6:g} MHz "
                 f"depth={1 << self.vec_aw} bench v{self.version}")
 
@@ -74,9 +75,47 @@ def to_signed(v: int, w: int) -> int:
 
 
 def golden(dut: DutInfo, a: int, b: int) -> int:
+    """Expected DUT result for operands a, b (bit patterns), by DUT class.
+
+    multiplier: p = a * b                                     (WA + WB bits)
+    divider   : p = {r, q} = remainder << WA | quotient       (WB + WA bits)
+                RISC-V / C rules: quotient truncated toward zero, remainder
+                with the sign of the dividend; b = 0 -> q = all ones,
+                r = dividend (low WB bits); MIN / -1 -> q = MIN, r = 0.
+    """
     x = to_signed(a, dut.wa) if dut.a_signed else a & ((1 << dut.wa) - 1)
     y = to_signed(b, dut.wb) if dut.b_signed else b & ((1 << dut.wb) - 1)
+    if dut.code == R.DUT_DIVIDER:
+        if y == 0:
+            q, r = -1, x
+        else:
+            q = abs(x) // abs(y)                 # truncate toward zero
+            if (x < 0) != (y < 0):
+                q = -q
+            r = x - q * y                        # sign of the dividend
+        q &= (1 << dut.wa) - 1                   # MIN / -1 wraps to MIN
+        r &= (1 << dut.wb) - 1
+        return (r << dut.wa) | q
     return (x * y) & ((1 << dut.wp) - 1)
+
+
+def rand_pair(rng: random.Random, dut: DutInfo) -> tuple[int, int]:
+    """Random operand pair. Multipliers: uniform random bits (unchanged).
+    Dividers: uniform operands would almost always give a quotient of 0 or 1,
+    so each operand is, with probability 1/2, shortened to a random number of
+    significant bits (and given a random sign when signed) - every quotient
+    and remainder size gets exercised."""
+    if dut.code != R.DUT_DIVIDER:
+        return rng.getrandbits(dut.wa), rng.getrandbits(dut.wb)
+
+    def operand(w: int, signed: bool) -> int:
+        v = rng.getrandbits(w)
+        if rng.getrandbits(1):
+            v >>= w - rng.randint(1, w)
+            if signed and rng.getrandbits(1):
+                v = -v
+        return v & ((1 << w) - 1)
+    return operand(dut.wa, dut.a_signed), operand(dut.wb, dut.b_signed)
 
 
 def corners(w: int) -> list[int]:
@@ -180,7 +219,7 @@ def run_config(pdir: Path, cfg: dict, args, link_factory) -> dict:
         t1 = time.time()
         lats: set[int] = set()
         pairs = [(a, b) for a in corners(dut.wa) for b in corners(dut.wb)]
-        pairs += [(rng.getrandbits(dut.wa), rng.getrandbits(dut.wb)) for _ in range(args.random)]
+        pairs += [rand_pair(rng, dut) for _ in range(args.random)]
         for a, b in pairs:
             res, lat, st = br.single(a, b)
             br.check("single", a, b, res)
@@ -200,7 +239,7 @@ def run_config(pdir: Path, cfg: dict, args, link_factory) -> dict:
                 bp = [(a, b) for a in corners(dut.wa) for b in corners(dut.wb)]
             else:
                 bp = []
-            bp += [(rng.getrandbits(dut.wa), rng.getrandbits(dut.wb)) for _ in range(depth - len(bp))]
+            bp += [rand_pair(rng, dut) for _ in range(depth - len(bp))]
             bursts.append(br.burst(bp))
         t_burst = time.time() - t2
         if bursts:
