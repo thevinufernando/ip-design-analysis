@@ -53,6 +53,9 @@ hw/*.sopcinfo
 sw/bsp/
 sw/app/
 sw/build/
+sw/bsp_div/
+sw/app_div/
+sw/build_div/
 
 # Ashling GDB server state file (written by niosv-download)
 gdbopxdriscv.ini
