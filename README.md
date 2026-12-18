@@ -29,6 +29,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Software baseline — Nios V/m (RV32I, no multiply instructions) | `nios-v_software_baseline` | Nios V/m soft CPU system (32 KB on-chip RAM, JTAG UART, fabric cycle counter) running C: the compiler's `*` (libgcc; word-wise for 64/128 bit) and a hand-written multi-word shift-and-add, 8–128 bit, signed & unsigned; cycles per product measured on the board and compared with the hardware designs | Board: 960 products checked, cycle counts 8–128 bit |
 | Shift-and-subtract divider, combinational (WN / WD) | `divider/shift_and_substract_core` | Restoring array divider: one trial subtraction per dividend bit, the borrow selects the next partial remainder; first stages trimmed to the dividend bits available; mixed widths; signed by sign-magnitude; RISC-V/C rules (truncating quotient, divide-by-zero and overflow results) | Simulation, Quartus sweep 8–128 bit, board 8–128 bit, measured delay |
 | Sequential dividers — restoring, non-restoring, radix 2^k | `divider/sequential_divider` | One divider stage reused over clock cycles: restoring (subtract, keep or restore; WN + 1 cycles), non-restoring (add or subtract by the remainder's sign, one correction cycle; WN + 2 cycles) and radix 2^k (k chained non-restoring steps per cycle; WN/k + 2 cycles); mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
+| Pipelined array divider (restoring) | `divider/array_divider` | The restoring array (trimmed first rows) cut into pipeline stages every 1, 2, 4 or 8 rows: one division per clock cycle, latency WN/k + 2 cycles; divisor bit length carried down the pipeline for the trimmed rows; mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
 
 Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
 [sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
@@ -67,6 +68,7 @@ ip_design_analysis/
 │   └── tree_multiplier/         Quartus project (Wallace / Dadda tree multipliers)
 ├── nios-v_software_baseline/   Nios V/m system (Platform Designer script), C benchmark, scripts, results
 ├── divider/
+│   ├── array_divider/             Quartus project (pipelined restoring array divider)
 │   ├── shift_and_substract_core/  Quartus project (combinational shift-and-subtract divider)
 │   └── sequential_divider/        Quartus project (sequential restoring / non-restoring / radix 2^k dividers)
 ├── matrix_multiplier/           (planned)

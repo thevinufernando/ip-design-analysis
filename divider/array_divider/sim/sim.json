@@ -1,0 +1,27 @@
+{
+  "description": "Questa regression for the pipelined restoring array divider (mixed widths, ROWS_PER_STAGE = 1, 2, 4, 8)",
+  "results": "../results/sim_summary.csv",
+  "testbenches": {
+    "tb_div_pipe": {
+      "description": "9 width pairs x signed/unsigned x rows per stage",
+      "sources": ["../rtl/div_pipe_array.sv", "tb/tb_div_pipe.sv"],
+      "top": "tb_div_pipe",
+      "sweep": {
+        "ROWS_PER_STAGE": [1, 2, 4, 8],
+        "WN":             [8, 32, 128],
+        "WD":             [8, 32, 128],
+        "SIGNED":         [0, 1]
+      }
+    },
+    "tb_div_pipe_odd": {
+      "description": "WN not a multiple of the stage depth is impossible with powers of two; 16 and 64 bit dividends with K = 8 / 4",
+      "sources": ["../rtl/div_pipe_array.sv", "tb/tb_div_pipe.sv"],
+      "top": "tb_div_pipe",
+      "configs": [
+        {"ROWS_PER_STAGE": 8, "WN": 16, "WD": 64, "SIGNED": 1},
+        {"ROWS_PER_STAGE": 4, "WN": 64, "WD": 16, "SIGNED": 1},
+        {"ROWS_PER_STAGE": 2, "WN": 16, "WD": 16, "SIGNED": 0}
+      ]
+    }
+  }
+}

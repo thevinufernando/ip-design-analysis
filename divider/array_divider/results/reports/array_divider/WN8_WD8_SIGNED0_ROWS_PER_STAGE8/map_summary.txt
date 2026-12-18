@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Fri Dec 18 21:09:40 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : array_divider
+Top-level Entity Name : array_divider
+Family : Cyclone IV E
+Total logic elements : 146
+    Total combinational functions : 98
+    Dedicated logic registers : 70
+Total registers : 70
+Total pins : 1
+Total virtual pins : 37
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 0

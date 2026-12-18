@@ -1,0 +1,144 @@
+{
+  "description": "Board builds of the pipelined restoring array divider (DE0-Nano, 50 MHz, single-cycle paths). Only configurations whose analysis Fmax is >= 50 MHz. EXPECT_L = ceil(WN / ROWS_PER_STAGE) + 2, EXPECT_II = 1 (one division per cycle), checked by bench.py.",
+  "revision": "array_divider_board",
+  "builds_csv": "results/board_builds.csv",
+  "results_csv": "results/board_results.csv",
+  "fast_sta": true,
+  "configs": [
+    {
+      "name": "pipe_8x8_uu_k1",
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1,
+      "EXPECT_L": 10,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_8x8_uu_k8",
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 8,
+      "EXPECT_L": 3,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_16x16_ss_k1",
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 1,
+      "ROWS_PER_STAGE": 1,
+      "EXPECT_L": 18,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_16x16_uu_k4",
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 4,
+      "EXPECT_L": 6,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_32x32_uu_k1",
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1,
+      "EXPECT_L": 34,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_32x32_ss_k1",
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "ROWS_PER_STAGE": 1,
+      "EXPECT_L": 34,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_32x32_uu_k2",
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 2,
+      "EXPECT_L": 18,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_32x32_ss_k4",
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "ROWS_PER_STAGE": 4,
+      "EXPECT_L": 10,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_64x64_uu_k1",
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1,
+      "EXPECT_L": 66,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_64x64_uu_k2",
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 2,
+      "EXPECT_L": 34,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_64x16_ss_k2",
+      "WN": 64,
+      "WD": 16,
+      "SIGNED": 1,
+      "ROWS_PER_STAGE": 2,
+      "EXPECT_L": 34,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_128x16_uu_k4",
+      "WN": 128,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 4,
+      "EXPECT_L": 34,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_16x128_uu_k1",
+      "WN": 16,
+      "WD": 128,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1,
+      "EXPECT_L": 18,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_8x128_uu_k1",
+      "WN": 8,
+      "WD": 128,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1,
+      "EXPECT_L": 10,
+      "EXPECT_II": 1
+    },
+    {
+      "name": "pipe_64x16_uu_k1",
+      "WN": 64,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1,
+      "EXPECT_L": 66,
+      "EXPECT_II": 1
+    }
+  ]
+}

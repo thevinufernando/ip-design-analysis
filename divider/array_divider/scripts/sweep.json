@@ -1,0 +1,158 @@
+{
+  "description": "Cost/timing sweep of the pipelined restoring array divider (analysis revision). W/W 8-64 bit with ROWS_PER_STAGE = 1, 2, 4, 8; mixed widths; signed comparisons. 128-bit dividends only with 4-8 rows per stage and narrow divisors, no 128/128: one stage per row would need 20-30k registers (more than the device). fast_sta: scripted timing analysis only.",
+  "revision": "array_divider",
+  "results": "results/quartus_sweep.csv",
+  "fast_sta": true,
+  "configs": [
+    {
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1
+    },
+    {
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 2
+    },
+    {
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 4
+    },
+    {
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 8
+    },
+    {
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1
+    },
+    {
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 2
+    },
+    {
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 4
+    },
+    {
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 8
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 2
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 4
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 8
+    },
+    {
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1
+    },
+    {
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 2
+    },
+    {
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 4
+    },
+    {
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 8
+    },
+    {
+      "WN": 128,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 4
+    },
+    {
+      "WN": 128,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 8
+    },
+    {
+      "WN": 128,
+      "WD": 32,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 8
+    },
+    {
+      "WN": 16,
+      "WD": 128,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1
+    },
+    {
+      "WN": 8,
+      "WD": 128,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1
+    },
+    {
+      "WN": 64,
+      "WD": 16,
+      "SIGNED": 0,
+      "ROWS_PER_STAGE": 1
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "ROWS_PER_STAGE": 1
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "ROWS_PER_STAGE": 4
+    },
+    {
+      "WN": 64,
+      "WD": 16,
+      "SIGNED": 1,
+      "ROWS_PER_STAGE": 2
+    }
+  ]
+}

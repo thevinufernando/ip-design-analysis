@@ -1,0 +1,16 @@
+Fitter Status : Successful - Fri Dec 18 21:50:42 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : array_divider_board
+Top-level Entity Name : array_divider_board_top
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 6,809 / 22,320 ( 31 % )
+    Total combinational functions : 5,405 / 22,320 ( 24 % )
+    Dedicated logic registers : 3,544 / 22,320 ( 16 % )
+Total registers : 3544
+Total pins : 11 / 154 ( 7 % )
+Total virtual pins : 0
+Total memory bits : 68,322 / 608,256 ( 11 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )
