@@ -1,0 +1,169 @@
+{
+  "description": "Board builds of the sequential dividers (DE0-Nano, 50 MHz, single-cycle paths). Only configurations whose analysis Fmax is >= 50 MHz (radix 2^k with large k or wide operands is slower). EXPECT_L / EXPECT_II: V1 WN+1, V2 WN+2, V3 ceil(WN/k)+2, checked by bench.py.",
+  "revision": "sequential_divider_board",
+  "builds_csv": "results/board_builds.csv",
+  "results_csv": "results/board_results.csv",
+  "fast_sta": true,
+  "configs": [
+    {
+      "name": "v1_8x8_uu",
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "EXPECT_L": 9,
+      "EXPECT_II": 9
+    },
+    {
+      "name": "v1_32x32_ss",
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "EXPECT_L": 33,
+      "EXPECT_II": 33
+    },
+    {
+      "name": "v1_64x64_uu",
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "EXPECT_L": 65,
+      "EXPECT_II": 65
+    },
+    {
+      "name": "v1_128x128_uu",
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0,
+      "EXPECT_L": 129,
+      "EXPECT_II": 129
+    },
+    {
+      "name": "v2_8x8_ss",
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 1,
+      "EXPECT_L": 10,
+      "EXPECT_II": 10
+    },
+    {
+      "name": "v2_32x32_uu",
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "EXPECT_L": 34,
+      "EXPECT_II": 34
+    },
+    {
+      "name": "v2_64x64_ss",
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 1,
+      "EXPECT_L": 66,
+      "EXPECT_II": 66
+    },
+    {
+      "name": "v2_128x128_uu",
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0,
+      "EXPECT_L": 130,
+      "EXPECT_II": 130
+    },
+    {
+      "name": "v2_128x16_uu",
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 128,
+      "WD": 16,
+      "SIGNED": 0,
+      "EXPECT_L": 130,
+      "EXPECT_II": 130
+    },
+    {
+      "name": "v2_16x128_uu",
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 16,
+      "WD": 128,
+      "SIGNED": 0,
+      "EXPECT_L": 18,
+      "EXPECT_II": 18
+    },
+    {
+      "name": "r2_32x32_uu",
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 2,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "EXPECT_L": 18,
+      "EXPECT_II": 18
+    },
+    {
+      "name": "r2_64x64_ss",
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 2,
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 1,
+      "EXPECT_L": 34,
+      "EXPECT_II": 34
+    },
+    {
+      "name": "r4_16x16_uu",
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "EXPECT_L": 6,
+      "EXPECT_II": 6
+    },
+    {
+      "name": "r4_32x32_ss",
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "EXPECT_L": 10,
+      "EXPECT_II": 10
+    },
+    {
+      "name": "r4_64x16_uu",
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 64,
+      "WD": 16,
+      "SIGNED": 0,
+      "EXPECT_L": 18,
+      "EXPECT_II": 18
+    },
+    {
+      "name": "r8_8x8_uu",
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 8,
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "EXPECT_L": 3,
+      "EXPECT_II": 3
+    }
+  ]
+}

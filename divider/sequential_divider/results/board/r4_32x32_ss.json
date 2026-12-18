@@ -1,0 +1,71 @@
+{
+  "name": "r4_32x32_ss",
+  "config": {
+    "name": "r4_32x32_ss",
+    "VARIANT": 3,
+    "BITS_PER_CYCLE": 4,
+    "WN": 32,
+    "WD": 32,
+    "SIGNED": 1,
+    "EXPECT_L": 10,
+    "EXPECT_II": 10
+  },
+  "sof": "D:\\Projects\\ip_design_analysis\\divider\\sequential_divider\\output_files\\board\\r4_32x32_ss.sof",
+  "timestamp": "2026-12-18T20:17:38",
+  "dut": {
+    "code": 2,
+    "variant": 52,
+    "a_signed": true,
+    "wa": 32,
+    "b_signed": true,
+    "wb": 32,
+    "param": 10,
+    "clk_hz": 50000000,
+    "vec_aw": 8,
+    "res_words": 2,
+    "opw_words": 1,
+    "version": 2,
+    "wp": 64
+  },
+  "status": "PASS",
+  "vectors_checked": 1169,
+  "errors": 0,
+  "error_samples": [],
+  "latency_cycles": 10,
+  "latency_ns": 200.0,
+  "ii_cycles": 10.0,
+  "expected_cycles": 10,
+  "ops_per_cycle": 0.09996095275283093,
+  "throughput_mops": 5.0,
+  "bursts": [
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2561,
+      "first_latency": 10,
+      "stall_cycles": 2295
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2561,
+      "first_latency": 10,
+      "stall_cycles": 2295
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2561,
+      "first_latency": 10,
+      "stall_cycles": 2295
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 2561,
+      "first_latency": 10,
+      "stall_cycles": 2295
+    }
+  ],
+  "runtime_s": 13.1
+}

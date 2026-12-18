@@ -1,0 +1,16 @@
+Fitter Status : Successful - Fri Dec 18 19:50:32 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : sequential_divider
+Top-level Entity Name : sequential_divider
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 505 / 22,320 ( 2 % )
+    Total combinational functions : 226 / 22,320 ( 1 % )
+    Dedicated logic registers : 462 / 22,320 ( 2 % )
+Total registers : 462
+Total pins : 1 / 154 ( < 1 % )
+Total virtual pins : 293
+Total memory bits : 0 / 608,256 ( 0 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )

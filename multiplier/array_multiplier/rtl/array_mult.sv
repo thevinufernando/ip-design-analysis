@@ -35,3 +35,4 @@ module array_mult #(
     endgenerate
 
 endmodule
+  

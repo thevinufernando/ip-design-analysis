@@ -1,0 +1,232 @@
+{
+  "description": "Cost/timing sweep of the sequential dividers (analysis revision). W/W for 8..128 bit: restoring (V1), non-restoring (V2), radix 2^k with k = 2, 4, 8 chained non-restoring steps (V3); plus V3 k=1 (= V2), signed and mixed-width comparisons. BITS_PER_CYCLE only matters for VARIANT 3. fast_sta: scripted timing analysis only (memory, see quartus_sweep.py).",
+  "revision": "sequential_divider",
+  "results": "results/quartus_sweep.csv",
+  "fast_sta": true,
+  "configs": [
+    {
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 2,
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 8,
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 2,
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 8,
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 2,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 8,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 2,
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 8,
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 2,
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 8,
+      "WN": 128,
+      "WD": 128,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 1,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 1,
+      "BITS_PER_CYCLE": 1,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1
+    },
+    {
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1
+    },
+    {
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 128,
+      "WD": 16,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 2,
+      "BITS_PER_CYCLE": 1,
+      "WN": 16,
+      "WD": 128,
+      "SIGNED": 0
+    },
+    {
+      "VARIANT": 3,
+      "BITS_PER_CYCLE": 4,
+      "WN": 64,
+      "WD": 16,
+      "SIGNED": 0
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "name": "v2_128x16_uu",
+  "config": {
+    "name": "v2_128x16_uu",
+    "VARIANT": 2,
+    "BITS_PER_CYCLE": 1,
+    "WN": 128,
+    "WD": 16,
+    "SIGNED": 0,
+    "EXPECT_L": 130,
+    "EXPECT_II": 130
+  },
+  "sof": "D:\\Projects\\ip_design_analysis\\divider\\sequential_divider\\output_files\\board\\v2_128x16_uu.sof",
+  "timestamp": "2026-12-18T20:15:51",
+  "dut": {
+    "code": 2,
+    "variant": 32,
+    "a_signed": false,
+    "wa": 128,
+    "b_signed": false,
+    "wb": 16,
+    "param": 130,
+    "clk_hz": 50000000,
+    "vec_aw": 8,
+    "res_words": 5,
+    "opw_words": 4,
+    "version": 2,
+    "wp": 144
+  },
+  "status": "PASS",
+  "vectors_checked": 1169,
+  "errors": 0,
+  "error_samples": [],
+  "latency_cycles": 130,
+  "latency_ns": 2600.0,
+  "ii_cycles": 130.0,
+  "expected_cycles": 130,
+  "ops_per_cycle": 0.0076920765601995135,
+  "throughput_mops": 0.38461538461538464,
+  "bursts": [
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33281,
+      "first_latency": 130,
+      "stall_cycles": 32895
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33281,
+      "first_latency": 130,
+      "stall_cycles": 32895
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33281,
+      "first_latency": 130,
+      "stall_cycles": 32895
+    },
+    {
+      "n": 256,
+      "status": 10,
+      "burst_cycles": 33281,
+      "first_latency": 130,
+      "stall_cycles": 32895
+    }
+  ],
+  "runtime_s": 28.8
+}

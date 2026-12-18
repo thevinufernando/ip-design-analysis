@@ -1,0 +1,41 @@
+{
+  "description": "Questa regression for the sequential dividers (v1 restoring, v2 non-restoring, v3 radix 2^k)",
+  "results": "../results/sim_summary.csv",
+  "testbenches": {
+    "tb_seq_div_v1_v2": {
+      "description": "restoring and non-restoring: 9 width pairs x signed/unsigned",
+      "sources": [
+        "../rtl/v1_restoring/seq_div_restoring.sv",
+        "../rtl/v2_nonrestoring/seq_div_nonrestoring.sv",
+        "../rtl/v3_radix/seq_div_radix.sv",
+        "../rtl/seq_div.sv",
+        "tb/tb_seq_div.sv"
+      ],
+      "top": "tb_seq_div",
+      "sweep": {
+        "VARIANT": [1, 2],
+        "WN":      [8, 32, 128],
+        "WD":      [8, 32, 128],
+        "SIGNED":  [0, 1]
+      }
+    },
+    "tb_seq_div_radix": {
+      "description": "radix 2^k (k chained non-restoring steps): k = 1, 2, 4, 8 over width pairs",
+      "sources": [
+        "../rtl/v1_restoring/seq_div_restoring.sv",
+        "../rtl/v2_nonrestoring/seq_div_nonrestoring.sv",
+        "../rtl/v3_radix/seq_div_radix.sv",
+        "../rtl/seq_div.sv",
+        "tb/tb_seq_div.sv"
+      ],
+      "top": "tb_seq_div",
+      "sweep": {
+        "VARIANT":        [3],
+        "BITS_PER_CYCLE": [1, 2, 4, 8],
+        "WN":             [8, 64, 128],
+        "WD":             [8, 32, 128],
+        "SIGNED":         [0, 1]
+      }
+    }
+  }
+}
