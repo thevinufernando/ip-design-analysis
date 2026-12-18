@@ -9,7 +9,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | IP block | Configurations | Status |
 |---|---|---|
 | Integer multiplier | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned | phase 1 complete ([overview](multiplier/README.md)) |
-| Integer divider | 8 / 16 / 32 / 64 / 128-bit dividend and divisor (mixed widths), signed & unsigned | in progress |
+| Integer divider | 8 / 16 / 32 / 64 / 128-bit dividend and divisor (mixed widths), signed & unsigned | phase 1 complete ([overview](divider/README.md)) |
 | Matrix multiplier | 3×3, 5×5, 7×7 | planned |
 
 **Target:** Terasic DE0-Nano — Intel/Altera Cyclone IV E `EP4CE22F17C6N` (22,320 LEs, 50 MHz)
@@ -36,9 +36,14 @@ Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/
 [sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
 [array multiplier](multiplier/array_multiplier/report/REPORT.md) ·
 [tree multipliers](multiplier/tree_multiplier/report/REPORT.md) ·
+[shift-and-subtract divider](divider/shift_and_substract_core/report/REPORT.md) ·
+[sequential dividers](divider/sequential_divider/report/REPORT.md) ·
+[pipelined array divider](divider/array_divider/report/REPORT.md) ·
+[multiplicative dividers](divider/multiplicative_divider/report/REPORT.md) ·
 [software baseline on Nios V/m](nios-v_software_baseline/report/REPORT.md).
-Cross-design comparison of all multipliers and the software baseline:
-[multiplier analysis](multiplier/analysis/ANALYSIS_REPORT.md).
+Cross-design comparison of all multipliers / dividers and the software baseline:
+[multiplier analysis](multiplier/analysis/ANALYSIS_REPORT.md) ·
+[divider analysis](divider/analysis/ANALYSIS_REPORT.md).
 Results of each design are kept in its `results/` folder (simulation summary, resource/timing
 sweeps, board measurements, measured propagation delays).
 
@@ -69,6 +74,8 @@ ip_design_analysis/
 │   └── tree_multiplier/         Quartus project (Wallace / Dadda tree multipliers)
 ├── nios-v_software_baseline/   Nios V/m system (Platform Designer script), C benchmark, scripts, results
 ├── divider/
+│   ├── README.md                  Overview of the divider architectures
+│   ├── analysis/                  Cross-design analysis (report, merged summary.csv, figures)
 │   ├── array_divider/             Quartus project (pipelined restoring array divider)
 │   ├── multiplicative_divider/    Quartus project (Newton–Raphson and Goldschmidt dividers)
 │   ├── shift_and_substract_core/  Quartus project (combinational shift-and-subtract divider)
@@ -157,6 +164,7 @@ python nios-v_software_baseline/scripts/compare_div.py            # vs the hardw
 **7. Cross-design analysis** (merges every `results/` folder, redraws the figures)
 ```bash
 python multiplier/analysis/make_analysis.py           # -> multiplier/analysis/summary.csv, figures/
+python divider/analysis/make_analysis.py              # -> divider/analysis/summary.csv, figures/
 ```
 
 ## License
