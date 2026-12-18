@@ -1,24 +1,100 @@
 {
-  "description": "Cost/timing sweep of the combinational shift-and-subtract divider (analysis revision). Dividend WN x divisor WD, unsigned, trimmed architecture; plus ARCH 0 (textbook array) and signed comparisons. 64/128 and 128/128 are not compiled (largest, ~16-33k LEs, very long compiles).",
+  "description": "Cost/timing sweep of the combinational shift-and-subtract divider (analysis revision). Dividend WN x divisor WD, unsigned, trimmed architecture; plus ARCH 0 (textbook array) and signed comparisons. Configurations with a 128-bit dividend need --fast-sta (the default Timing Analyzer flow took 40 min / exhausted memory on them). 128/128 is not included: synthesis estimate 17,022 LEs (76 % of the device); its fit was stopped after 40 min.",
   "revision": "shift_and_substract_core",
   "results": "results/quartus_sweep.csv",
   "sweep": {
-    "WN":     [8, 16, 32, 64, 128],
-    "WD":     [8, 16, 32, 64],
-    "SIGNED": [0],
-    "ARCH":   [1]
+    "WN": [
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "WD": [
+      8,
+      16,
+      32,
+      64
+    ],
+    "SIGNED": [
+      0
+    ],
+    "ARCH": [
+      1
+    ]
   },
   "configs": [
-    {"WN": 8,  "WD": 128, "SIGNED": 0, "ARCH": 1},
-    {"WN": 16, "WD": 128, "SIGNED": 0, "ARCH": 1},
-    {"WN": 32, "WD": 128, "SIGNED": 0, "ARCH": 1},
-    {"WN": 8,  "WD": 8,   "SIGNED": 0, "ARCH": 0},
-    {"WN": 16, "WD": 16,  "SIGNED": 0, "ARCH": 0},
-    {"WN": 32, "WD": 32,  "SIGNED": 0, "ARCH": 0},
-    {"WN": 64, "WD": 64,  "SIGNED": 0, "ARCH": 0},
-    {"WN": 64, "WD": 16,  "SIGNED": 0, "ARCH": 0},
-    {"WN": 32, "WD": 32,  "SIGNED": 1, "ARCH": 1},
-    {"WN": 64, "WD": 16,  "SIGNED": 1, "ARCH": 1},
-    {"WN": 16, "WD": 64,  "SIGNED": 1, "ARCH": 1}
+    {
+      "WN": 8,
+      "WD": 128,
+      "SIGNED": 0,
+      "ARCH": 1
+    },
+    {
+      "WN": 16,
+      "WD": 128,
+      "SIGNED": 0,
+      "ARCH": 1
+    },
+    {
+      "WN": 32,
+      "WD": 128,
+      "SIGNED": 0,
+      "ARCH": 1
+    },
+    {
+      "WN": 64,
+      "WD": 128,
+      "SIGNED": 0,
+      "ARCH": 1
+    },
+    {
+      "WN": 8,
+      "WD": 8,
+      "SIGNED": 0,
+      "ARCH": 0
+    },
+    {
+      "WN": 16,
+      "WD": 16,
+      "SIGNED": 0,
+      "ARCH": 0
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 0,
+      "ARCH": 0
+    },
+    {
+      "WN": 64,
+      "WD": 64,
+      "SIGNED": 0,
+      "ARCH": 0
+    },
+    {
+      "WN": 64,
+      "WD": 16,
+      "SIGNED": 0,
+      "ARCH": 0
+    },
+    {
+      "WN": 32,
+      "WD": 32,
+      "SIGNED": 1,
+      "ARCH": 1
+    },
+    {
+      "WN": 64,
+      "WD": 16,
+      "SIGNED": 1,
+      "ARCH": 1
+    },
+    {
+      "WN": 16,
+      "WD": 64,
+      "SIGNED": 1,
+      "ARCH": 1
+    }
   ]
 }
