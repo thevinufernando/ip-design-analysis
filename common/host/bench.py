@@ -218,7 +218,7 @@ def run_config(pdir: Path, cfg: dict, args, link_factory) -> dict:
 
         if dut.code == R.DUT_MATMUL:     # matrix multipliers: matrix mode (bench_matmul.py)
             import bench_matmul
-            out.update(bench_matmul.run(link, dut, rng, args))
+            out.update(bench_matmul.run(link, dut, rng, args, cfg))
             out["runtime_s"] = round(time.time() - t0, 1)
             print(f"  {out['status']}: {out['matrices_checked']} matrices / {out['vectors_checked']} rows "
                   f"checked, {out['errors']} error(s); latency {out['latency_cycles']} cyc = "

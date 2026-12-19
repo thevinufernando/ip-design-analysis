@@ -10,7 +10,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 |---|---|---|
 | Integer multiplier | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned | phase 1 complete ([overview](multiplier/README.md)) |
 | Integer divider | 8 / 16 / 32 / 64 / 128-bit dividend and divisor (mixed widths), signed & unsigned | phase 1 complete ([overview](divider/README.md)) |
-| Matrix multiplier | 3×3, 5×5, 7×7, 8- and 16-bit elements, signed & unsigned | in progress |
+| Matrix multiplier | 3×3, 5×5, 7×7, 8- and 16-bit elements, signed & unsigned | 2 designs built (systolic array, fused dot-product engine) |
 
 **Target:** Terasic DE0-Nano — Intel/Altera Cyclone IV E `EP4CE22F17C6N` (22,320 LEs, 50 MHz)
 **HDL:** SystemVerilog
@@ -32,6 +32,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 | Pipelined array divider (restoring) | `divider/array_divider` | The restoring array (trimmed first rows) cut into pipeline stages every 1, 2, 4 or 8 rows: one division per clock cycle, latency WN/k + 2 cycles; divisor bit length carried down the pipeline for the trimmed rows; mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
 | Multiplicative dividers — Newton–Raphson, Goldschmidt | `divider/multiplicative_divider` | Division by reciprocal approximation: normalize the divisor, table estimate of 1/d, iterations that double the correct bits (Newton–Raphson: one shared multiplier; Goldschmidt: two multipliers in parallel), then an exact remainder correction; reuses the Dadda tree or the sequential radix-16 multiplier; mixed widths, signed, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
 | 2D systolic array matrix multiplier (N × N) | `matrix_multiplier/2d_systolic_array` | Output-stationary systolic array of N × N processing elements, each with a reused Dadda tree multiplier and an accumulator; A flows right and B flows down with a skew so that A[i][k] and B[k][j] meet in PE(i, j); one matrix every N cycles, latency 3N + 2; N = 3, 5, 7, 8- or 16-bit elements (16-bit: N ≤ 5), signed or unsigned | Simulation, Quartus sweep, board (N = 3, 5, 7 at 8 bit; 3, 5 at 16 bit) |
+| Pipelined fused dot-product engine (N × N) | `matrix_multiplier/pipelined_fused_dot-product_engine` | One dot-product unit computes C element by element: the partial products of all N multiplications of a dot product are reduced by ONE pipelined Dadda tree (adapted from the tree multiplier) with a single final adder; double-buffered operands, rotating rows/columns instead of multiplexers; one element per cycle, one matrix every N² cycles; N = 3, 5, 7, 8- or 16-bit elements (7 × 7 × 16 fits), signed or unsigned | Simulation, Quartus sweep, board (N = 3, 5, 7 at 8 and 16 bit) |
 
 Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
 [sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
@@ -82,7 +83,8 @@ ip_design_analysis/
 │   ├── shift_and_substract_core/  Quartus project (combinational shift-and-subtract divider)
 │   └── sequential_divider/        Quartus project (sequential restoring / non-restoring / radix 2^k dividers)
 ├── matrix_multiplier/
-│   └── 2d_systolic_array/         Quartus project (2D output-stationary systolic array)
+│   ├── 2d_systolic_array/         Quartus project (2D output-stationary systolic array)
+│   └── pipelined_fused_dot-product_engine/  Quartus project (pipelined fused dot-product engine)
 └── docs/                        Diagrams and reference material
 ```
 

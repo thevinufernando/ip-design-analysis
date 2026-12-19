@@ -1,0 +1,117 @@
+{
+  "description": "Board builds of the pipelined fused dot-product engine (DE0-Nano, 50 MHz, single-cycle paths), N = 3, 5, 7 x 8 / 16-bit elements (7 x 7 x 16 fits this design), P = 3. bench.py matrix mode: EXPECT_L (from simulation) and EXPECT_II = N^2 per matrix; the input stalls by design while the load buffer is full.",
+  "revision": "fused_dot_board",
+  "builds_csv": "results/board_builds.csv",
+  "results_csv": "results/board_results.csv",
+  "fast_sta": true,
+  "configs": [
+    {
+      "name": "fd_3x3_w8_u",
+      "N": 3,
+      "W": 8,
+      "SIGNED": 0,
+      "P": 3,
+      "EXPECT_L": 17,
+      "EXPECT_II": 9
+    },
+    {
+      "name": "fd_3x3_w8_s",
+      "N": 3,
+      "W": 8,
+      "SIGNED": 1,
+      "P": 3,
+      "EXPECT_L": 17,
+      "EXPECT_II": 9
+    },
+    {
+      "name": "fd_5x5_w8_u",
+      "N": 5,
+      "W": 8,
+      "SIGNED": 0,
+      "P": 3,
+      "EXPECT_L": 35,
+      "EXPECT_II": 25
+    },
+    {
+      "name": "fd_5x5_w8_s",
+      "N": 5,
+      "W": 8,
+      "SIGNED": 1,
+      "P": 3,
+      "EXPECT_L": 35,
+      "EXPECT_II": 25
+    },
+    {
+      "name": "fd_7x7_w8_u",
+      "N": 7,
+      "W": 8,
+      "SIGNED": 0,
+      "P": 3,
+      "EXPECT_L": 61,
+      "EXPECT_II": 49
+    },
+    {
+      "name": "fd_7x7_w8_s",
+      "N": 7,
+      "W": 8,
+      "SIGNED": 1,
+      "P": 3,
+      "EXPECT_L": 61,
+      "EXPECT_II": 49
+    },
+    {
+      "name": "fd_3x3_w16_u",
+      "N": 3,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 3,
+      "EXPECT_L": 17,
+      "EXPECT_II": 9
+    },
+    {
+      "name": "fd_3x3_w16_s",
+      "N": 3,
+      "W": 16,
+      "SIGNED": 1,
+      "P": 3,
+      "EXPECT_L": 17,
+      "EXPECT_II": 9
+    },
+    {
+      "name": "fd_5x5_w16_u",
+      "N": 5,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 3,
+      "EXPECT_L": 36,
+      "EXPECT_II": 25
+    },
+    {
+      "name": "fd_5x5_w16_s",
+      "N": 5,
+      "W": 16,
+      "SIGNED": 1,
+      "P": 3,
+      "EXPECT_L": 36,
+      "EXPECT_II": 25
+    },
+    {
+      "name": "fd_7x7_w16_u",
+      "N": 7,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 3,
+      "EXPECT_L": 62,
+      "EXPECT_II": 49
+    },
+    {
+      "name": "fd_7x7_w16_s",
+      "N": 7,
+      "W": 16,
+      "SIGNED": 1,
+      "P": 3,
+      "EXPECT_L": 62,
+      "EXPECT_II": 49
+    }
+  ]
+}

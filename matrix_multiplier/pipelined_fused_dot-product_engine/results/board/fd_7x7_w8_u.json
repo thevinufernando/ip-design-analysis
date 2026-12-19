@@ -1,0 +1,80 @@
+{
+  "name": "fd_7x7_w8_u",
+  "config": {
+    "name": "fd_7x7_w8_u",
+    "N": 7,
+    "W": 8,
+    "SIGNED": 0,
+    "P": 3,
+    "EXPECT_L": 61,
+    "EXPECT_II": 49
+  },
+  "sof": "D:\\Projects\\ip_design_analysis\\matrix_multiplier\\pipelined_fused_dot-product_engine\\output_files\\board\\fd_7x7_w8_u.sof",
+  "timestamp": "2026-12-19T09:06:03",
+  "dut": {
+    "code": 3,
+    "variant": 2,
+    "a_signed": false,
+    "wa": 8,
+    "b_signed": false,
+    "wb": 8,
+    "param": 7,
+    "clk_hz": 50000000,
+    "vec_aw": 8,
+    "res_words": 5,
+    "opw_words": 2,
+    "version": 2,
+    "wp": 16
+  },
+  "status": "PASS",
+  "vectors_checked": 1302,
+  "matrices_checked": 186,
+  "elements_checked": 9114,
+  "errors": 0,
+  "error_samples": [],
+  "latency_cycles": 61,
+  "latency_ns": 1220.0,
+  "ii_cycles": 49.0,
+  "expected_cycles": 61,
+  "ops_per_cycle": 0.020258863252673044,
+  "throughput_mops": 1.0204081632653061,
+  "bursts": [
+    {
+      "n": 252,
+      "matrices": 36,
+      "status": 10,
+      "burst_cycles": 1777,
+      "first_latency": 19,
+      "stall_cycles": 1429,
+      "rows_checked": 252
+    },
+    {
+      "n": 252,
+      "matrices": 36,
+      "status": 10,
+      "burst_cycles": 1777,
+      "first_latency": 19,
+      "stall_cycles": 1429,
+      "rows_checked": 252
+    },
+    {
+      "n": 252,
+      "matrices": 36,
+      "status": 10,
+      "burst_cycles": 1777,
+      "first_latency": 19,
+      "stall_cycles": 1429,
+      "rows_checked": 252
+    },
+    {
+      "n": 252,
+      "matrices": 36,
+      "status": 10,
+      "burst_cycles": 1777,
+      "first_latency": 19,
+      "stall_cycles": 1429,
+      "rows_checked": 252
+    }
+  ],
+  "runtime_s": 27.6
+}

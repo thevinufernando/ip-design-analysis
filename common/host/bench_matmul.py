@@ -18,6 +18,10 @@ Tests:
   2. --bursts bursts of floor(depth / N) matrices back to back -> every row
      checked; matrix interval II = (BURST_CYC - BURST_CYC(1 matrix)) / (M - 1),
      STALL_CYC (input not accepted) must be 0 for a fully streaming design
+Expected timing: board.json EXPECT_L / EXPECT_II of the configuration; without
+them the systolic array's L = 3N + 2, II = N. Zero stall cycles are required
+when II = N (every slice accepted at once); a design with II > N (e.g. the
+fused dot-product engine, II = N^2) stalls its input by design.
 Element values of random matrices have random bit lengths (and signs), so
 products of every size occur.
 """
@@ -138,7 +142,7 @@ def mat_burst(link, dut, m: Mat, mats, errors: list) -> dict:
             "first_latency": first_lat, "stall_cycles": stall, "rows_checked": len(exp)}
 
 
-def run(link, dut, rng: random.Random, args) -> dict:
+def run(link, dut, rng: random.Random, args, cfg: dict | None = None) -> dict:
     m = Mat(dut)
     errors: list[str] = []
     # 1. single matrices
@@ -163,11 +167,13 @@ def run(link, dut, rng: random.Random, args) -> dict:
     ii = (b0["burst_cycles"] - (lat + 1)) / (b0["matrices"] - 1)
     print(f"  bursts: {len(bursts)} x {per_burst} matrices, BURST_CYC={b0['burst_cycles']} "
           f"FIRST_LAT={b0['first_latency']} STALL={b0['stall_cycles']}")
-    # expectations for a fully streaming systolic array
-    exp_l = 3 * m.n + 2
-    if lats != {exp_l} or abs(ii - m.n) > 1e-9 or any(b["stall_cycles"] for b in bursts):
+    cfg = cfg or {}
+    exp_l = int(cfg.get("EXPECT_L", 3 * m.n + 2))
+    exp_ii = int(cfg.get("EXPECT_II", m.n))
+    stall_bad = exp_ii == m.n and any(b["stall_cycles"] for b in bursts)
+    if lats != {exp_l} or abs(ii - exp_ii) > 1e-9 or stall_bad:
         errors.append(f"timing: latency {sorted(lats)} / matrix II {ii} / stalls "
-                      f"{[b['stall_cycles'] for b in bursts]} != expected {exp_l} / {m.n} / 0")
+                      f"{[b['stall_cycles'] for b in bursts]} != expected {exp_l} / {exp_ii}")
     n_mats = len(singles) + sum(b["matrices"] for b in bursts)
     period_ns = 1e9 / dut.clk_hz
     return {"status": "PASS" if not errors else "FAIL", "vectors_checked": rows,

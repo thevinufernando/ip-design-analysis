@@ -1,0 +1,18 @@
+{
+  "description": "Questa regression for the pipelined fused dot-product engine (one merged Dadda tree, adapted from multiplier/tree_multiplier)",
+  "results": "../results/sim_summary.csv",
+  "testbenches": {
+    "tb_fused": {
+      "description": "N = 3, 5, 7 x element width 8 / 16 x signed / unsigned (default pipeline: 3 tree stages per segment)",
+      "sources": ["../rtl/fused_dot_core.sv", "../rtl/fused_dot_mm.sv", "tb/tb_fused.sv"],
+      "top": "tb_fused",
+      "sweep": {"N": [3, 5, 7], "W": [8, 16], "SIGNED": [0, 1]}
+    },
+    "tb_fused_pipe": {
+      "description": "pipeline depth variants (tree stages per segment P = 1, 2, 4, 16) at 5x5 and 7x7",
+      "sources": ["../rtl/fused_dot_core.sv", "../rtl/fused_dot_mm.sv", "tb/tb_fused.sv"],
+      "top": "tb_fused",
+      "sweep": {"N": [5, 7], "W": [16], "SIGNED": [1], "P": [1, 2, 4, 16], "NUM_RANDOM": [100]}
+    }
+  }
+}

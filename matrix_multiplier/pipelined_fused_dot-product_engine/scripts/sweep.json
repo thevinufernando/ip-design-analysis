@@ -1,0 +1,86 @@
+{
+  "description": "Cost/timing sweep of the pipelined fused dot-product engine (analysis revision): N = 3, 5, 7 x 8 / 16-bit elements (P = 3 tree stages per pipeline segment), signed comparisons, and the pipeline depth study P = 1, 2, 4, 16 at 7 x 7 x 16 bit. AUTO_SHIFT_REGISTER_RECOGNITION OFF. fast_sta.",
+  "revision": "pipelined_fused_dot-product-engine",
+  "results": "results/quartus_sweep.csv",
+  "fast_sta": true,
+  "configs": [
+    {
+      "N": 3,
+      "W": 8,
+      "SIGNED": 0,
+      "P": 3
+    },
+    {
+      "N": 5,
+      "W": 8,
+      "SIGNED": 0,
+      "P": 3
+    },
+    {
+      "N": 7,
+      "W": 8,
+      "SIGNED": 0,
+      "P": 3
+    },
+    {
+      "N": 3,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 3
+    },
+    {
+      "N": 5,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 3
+    },
+    {
+      "N": 7,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 3
+    },
+    {
+      "N": 3,
+      "W": 8,
+      "SIGNED": 1,
+      "P": 3
+    },
+    {
+      "N": 7,
+      "W": 8,
+      "SIGNED": 1,
+      "P": 3
+    },
+    {
+      "N": 7,
+      "W": 16,
+      "SIGNED": 1,
+      "P": 3
+    },
+    {
+      "N": 7,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 1
+    },
+    {
+      "N": 7,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 2
+    },
+    {
+      "N": 7,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 4
+    },
+    {
+      "N": 7,
+      "W": 16,
+      "SIGNED": 0,
+      "P": 16
+    }
+  ]
+}

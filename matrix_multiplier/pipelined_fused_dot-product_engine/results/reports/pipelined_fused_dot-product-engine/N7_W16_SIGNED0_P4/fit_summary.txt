@@ -1,0 +1,16 @@
+Fitter Status : Successful - Sat Dec 19 08:08:38 2026
+Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Revision Name : pipelined_fused_dot-product-engine
+Top-level Entity Name : fused_dot_engine
+Family : Cyclone IV E
+Device : EP4CE22F17C6
+Timing Models : Final
+Total logic elements : 10,149 / 22,320 ( 45 % )
+    Total combinational functions : 9,690 / 22,320 ( 43 % )
+    Dedicated logic registers : 4,701 / 22,320 ( 21 % )
+Total registers : 4701
+Total pins : 1 / 154 ( < 1 % )
+Total virtual pins : 474
+Total memory bits : 0 / 608,256 ( 0 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )
