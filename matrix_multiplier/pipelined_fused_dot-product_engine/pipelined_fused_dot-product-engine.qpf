@@ -19,14 +19,14 @@
 #
 # Quartus Prime
 # Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
-# Date created = 08:33:23  December 19, 2026
+# Date created = 09:29:35  December 19, 2026
 #
 # -------------------------------------------------------------------------- #
 
 QUARTUS_VERSION = "25.1"
-DATE = "08:33:23  December 19, 2026"
+DATE = "09:29:35  December 19, 2026"
 
 # Revisions
 
-PROJECT_REVISION = "fused_dot_board"
 PROJECT_REVISION = "pipelined_fused_dot-product-engine"
+PROJECT_REVISION = "fused_dot_board"
