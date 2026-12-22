@@ -10,7 +10,7 @@ A software implementation using only basic instructions on a soft CPU serves as 
 |---|---|---|
 | Integer multiplier | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned | phase 1 complete ([overview](multiplier/README.md)) |
 | Integer divider | 8 / 16 / 32 / 64 / 128-bit dividend and divisor (mixed widths), signed & unsigned | phase 1 complete ([overview](divider/README.md)) |
-| Matrix multiplier | 3×3, 5×5, 7×7, 8- and 16-bit elements, signed & unsigned | 2 designs built (systolic array, fused dot-product engine) |
+| Matrix multiplier | 3×3, 5×5, 7×7, 8- and 16-bit elements, signed & unsigned | phase 1 complete ([overview](matrix_multiplier/README.md)) |
 
 **Target:** Terasic DE0-Nano — Intel/Altera Cyclone IV E `EP4CE22F17C6N` (22,320 LEs, 50 MHz)
 **HDL:** SystemVerilog
@@ -42,10 +42,13 @@ Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/
 [sequential dividers](divider/sequential_divider/report/REPORT.md) ·
 [pipelined array divider](divider/array_divider/report/REPORT.md) ·
 [multiplicative dividers](divider/multiplicative_divider/report/REPORT.md) ·
+[2D systolic array](matrix_multiplier/2d_systolic_array/report/REPORT.md) ·
+[fused dot-product engine](matrix_multiplier/pipelined_fused_dot-product_engine/report/REPORT.md) ·
 [software baseline on Nios V/m](nios-v_software_baseline/report/REPORT.md).
-Cross-design comparison of all multipliers / dividers and the software baseline:
+Cross-design comparison of all multipliers / dividers / matrix multipliers and the software baseline:
 [multiplier analysis](multiplier/analysis/ANALYSIS_REPORT.md) ·
-[divider analysis](divider/analysis/ANALYSIS_REPORT.md).
+[divider analysis](divider/analysis/ANALYSIS_REPORT.md) ·
+[matrix multiplier analysis](matrix_multiplier/analysis/ANALYSIS_REPORT.md).
 Results of each design are kept in its `results/` folder (simulation summary, resource/timing
 sweeps, board measurements, measured propagation delays).
 
@@ -83,6 +86,8 @@ ip_design_analysis/
 │   ├── shift_and_substract_core/  Quartus project (combinational shift-and-subtract divider)
 │   └── sequential_divider/        Quartus project (sequential restoring / non-restoring / radix 2^k dividers)
 ├── matrix_multiplier/
+│   ├── README.md                  Overview of the matrix-multiplier architectures
+│   ├── analysis/                  Cross-design analysis (report, merged summary.csv, figures)
 │   ├── 2d_systolic_array/         Quartus project (2D output-stationary systolic array)
 │   └── pipelined_fused_dot-product_engine/  Quartus project (pipelined fused dot-product engine)
 └── docs/                        Diagrams and reference material
@@ -172,6 +177,7 @@ python nios-v_software_baseline/scripts/compare_mat.py            # vs the matri
 ```bash
 python multiplier/analysis/make_analysis.py           # -> multiplier/analysis/summary.csv, figures/
 python divider/analysis/make_analysis.py              # -> divider/analysis/summary.csv, figures/
+python matrix_multiplier/analysis/make_analysis.py    # -> matrix_multiplier/analysis/summary.csv, figures/
 ```
 
 ## License
