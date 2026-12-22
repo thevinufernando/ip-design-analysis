@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """run_sw.py - run a benchmark program on the DE0-Nano and check it.
 
-    python nios-v_software_baseline/scripts/run_sw.py [--bench mul|div] [--no-program]
+    python nios-v_software_baseline/scripts/run_sw.py [--bench mul|div|mat] [--no-program]
                                                       [--seconds N] [--log FILE]
 
   --bench mul (default): multiplication, files results/sw_raw.csv, sw_baseline.csv, sw_run.log
   --bench div          : division,       files results/sw_div_raw.csv, sw_div_baseline.csv,
                          sw_div_run.log; every {r, q} checked with the RISC-V rules
+  --bench mat          : matrix multiplication, files results/sw_mat_raw.csv (one row per
+                         matrix product, without the matrices), sw_mat_baseline.csv,
+                         sw_mat_run.log (with the matrices); every element of C checked
 
   1. program output_files/niosv_baseline.sof (quartus_pgm, common/scripts/program_fpga.py)
   2. download + start sw/build/app.elf (niosv-download -g), then read the JTAG UART
@@ -38,7 +41,8 @@ import build_sw      # noqa: E402  (tool paths / environment)
 
 # per benchmark: file prefix, corner vectors per routine, default capture time (s)
 BENCH = {"mul": dict(prefix="sw", ncorner=8, seconds=40),
-         "div": dict(prefix="sw_div", ncorner=16, seconds=90)}
+         "div": dict(prefix="sw_div", ncorner=16, seconds=90),
+         "mat": dict(prefix="sw_mat", ncorner=6, seconds=300)}
 JUART = Path(r"D:\Quartus_Prime_Lite\quartus\bin64\juart-terminal.exe")
 CLK_HZ = 50_000_000
 
@@ -153,6 +157,61 @@ def summarise(rows, cal0):
     return out
 
 
+# ------------------------------------------------------------------ matrices
+def analyse_mat(lines):
+    """R,<name>,<N>,<W>,<S>,<idx>,<A>,<B>,<C>,<cycles>; CAL,<opt>,<naive>."""
+    cal = [tuple(int(x) for x in l.split(",")[1:3]) for l in lines if l.startswith("CAL,")]
+    if not cal:
+        sys.exit("run_sw: no calibration lines - program did not run?")
+    cal_opt = statistics.median_low([c[0] for c in cal])
+    cal_naive = statistics.median_low([c[1] for c in cal])
+    rows, errors = [], 0
+    for l in lines:
+        if not l.startswith("R,"):
+            continue
+        _, name, n, w, s, idx, a, b, c, cyc = l.split(",")
+        n, w, s, idx, cyc = int(n), int(w), int(s), int(idx), int(cyc)
+        dw = w // 4
+        A = [int(a[x * dw:(x + 1) * dw], 16) for x in range(n * n)]
+        B = [int(b[x * dw:(x + 1) * dw], 16) for x in range(n * n)]
+        C = [int(c[x * 9:(x + 1) * 9], 16) for x in range(n * n)]
+        val = (lambda v: to_signed(v, w)) if s else (lambda v: v)
+        bad = 0
+        for i in range(n):
+            for j in range(n):
+                exp = sum(val(A[i * n + k]) * val(B[k * n + j]) for k in range(n)) & ((1 << 36) - 1)
+                bad += exp != C[i * n + j]
+        errors += bad > 0
+        naive = name.startswith("mmn_")
+        net = cyc - (cal_naive if naive else cal_opt)
+        rows.append(dict(name=name, impl="straightforward" if naive else "optimised",
+                         n=n, width=w, signed=s, idx=idx,
+                         kind="corner" if idx < NCORNER else "random",
+                         ok=int(bad == 0), wrong_elements=bad, raw_cycles=cyc, net_cycles=net,
+                         cycles_per_mac=round(net / n ** 3, 1)))
+    n_done = next((int(l.split(",")[1]) for l in lines if l.startswith("DONE,")), None)
+    return (cal_opt, cal_naive), rows, errors, n_done
+
+
+def summarise_mat(rows, cals):
+    out = []
+    for name in dict.fromkeys(r["name"] for r in rows):
+        rs = [r for r in rows if r["name"] == name]
+        n = rs[0]["n"]
+        net = [r["net_cycles"] for r in rs]
+        rnd = [r["net_cycles"] for r in rs if r["kind"] == "random"]
+        mrnd = statistics.mean(rnd)
+        out.append(dict(
+            name=name, impl=rs[0]["impl"], n=n, width=rs[0]["width"], signed=rs[0]["signed"],
+            matrices=len(rs), errors=sum(1 - r["ok"] for r in rs),
+            cal_cycles=cals[1] if rs[0]["impl"] == "straightforward" else cals[0],
+            net_min=min(net), net_mean_random=round(mrnd, 1), net_max=max(net),
+            cycles_per_mac_random=round(mrnd / n ** 3, 1),
+            time_us_random=round(mrnd / CLK_HZ * 1e6, 2),
+            matrices_per_s_random=round(CLK_HZ / mrnd, 1)))
+    return out
+
+
 def write_csv(path, rows):
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -165,7 +224,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-program", action="store_true")
     ap.add_argument("--bench", choices=sorted(BENCH), default="mul")
-    ap.add_argument("--seconds", type=int, help="JTAG UART capture time (default 40 mul / 90 div)")
+    ap.add_argument("--seconds", type=int, help="JTAG UART capture time (default 40 mul / 90 div / 300 mat)")
     ap.add_argument("--log", type=Path, help="analyse an existing capture instead of running")
     args = ap.parse_args()
     global DIVIDE, NCORNER
@@ -194,6 +253,24 @@ def main():
             print(f"run_sw: attempt {attempt}: no DONE line ({len(lines)} lines captured)")
     if not any(l.startswith("DONE,") for l in lines):
         sys.exit("run_sw: no DONE line - increase --seconds (or the program did not run)")
+
+    if args.bench == "mat":
+        cals, rows, errors, n_done = analyse_mat(lines)
+        if not rows:
+            sys.exit("run_sw: no result lines")
+        summ = summarise_mat(rows, cals)
+        write_csv(res / f"{pre}_raw.csv", rows)
+        write_csv(res / f"{pre}_baseline.csv", summ)
+        print(f"calibration: optimised {cals[0]}, straightforward {cals[1]} cycles")
+        print(f"{'routine':10} {'N':>2} {'W':>3} {'s':>2} {'mats':>5} {'err':>4} {'min':>8} "
+              f"{'mean(rnd)':>10} {'max':>8} {'cyc/MAC':>8}")
+        for r in summ:
+            print(f"{r['name']:10} {r['n']:>2} {r['width']:>3} {r['signed']:>2} {r['matrices']:>5} "
+                  f"{r['errors']:>4} {r['net_min']:>8} {r['net_mean_random']:>10} {r['net_max']:>8} "
+                  f"{r['cycles_per_mac_random']:>8}")
+        print(f"run_sw: {len(rows)} matrix products checked, {errors} wrong"
+              f"{'' if n_done == len(rows) else f' (DONE reported {n_done})'}")
+        return 1 if errors or n_done != len(rows) else 0
 
     cal, cal0, rows, errors, n_done = analyse(lines)
     if not rows:

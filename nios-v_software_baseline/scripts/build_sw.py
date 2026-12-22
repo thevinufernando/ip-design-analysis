@@ -3,6 +3,7 @@
 
     python nios-v_software_baseline/scripts/build_sw.py               # multiplication (sw/src)
     python nios-v_software_baseline/scripts/build_sw.py --bench div   # division (sw/src_div)
+    python nios-v_software_baseline/scripts/build_sw.py --bench mat   # matrix multiplication (sw/src_mat)
 
 Each benchmark is its own program (both would not fit the 32 KB RAM together):
     mul: sources sw/src     -> sw/bsp,     sw/app,     sw/build/app.elf
@@ -50,6 +51,8 @@ BSP_SETTINGS = {
 # benchmark -> (source dir, BSP dir, app dir, build dir) relative to sw/, extra BSP settings
 BENCHES = {"mul": ("src", "bsp", "app", "build", {}),
            "div": ("src_div", "bsp_div", "app_div", "build_div",
+                   {"hal.enable_lightweight_device_driver_api": "true"}),
+           "mat": ("src_mat", "bsp_mat", "app_mat", "build_mat",
                    {"hal.enable_lightweight_device_driver_api": "true"})}
 LIBGCC = re.compile(r"<(__mul[sd]i3|__umulsidi3|__u?div[sd]i3|__u?mod[sd]i3|__udivmoddi4|__clzsi2)>:")
 FORBIDDEN = re.compile(r"\t(mul|mulh|mulhsu|mulhu|div|divu|rem|remu)\s")
