@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
 make_figures.py - regenerate the figures of REPORT.md (software baseline on
-Nios V/m, compared with the hardware multipliers and dividers).
+Nios V/m, compared with the hardware multipliers, dividers and matrix multipliers).
 
   python nios-v_software_baseline/report/make_figures.py [--png <dir>]
 
 Reads ../results/sw_baseline.csv, ../results/sw_vs_hw.csv (scripts/compare.py),
-../results/sw_div_baseline.csv and ../results/sw_div_vs_hw.csv (scripts/compare_div.py).
+../results/sw_div_baseline.csv and ../results/sw_div_vs_hw.csv (scripts/compare_div.py),
+../results/sw_mat_baseline.csv and ../results/sw_mat_vs_hw.csv (scripts/compare_mat.py).
 Writes SVG files to figures/ (matplotlib):
   sw_cycles.svg          cycles per product vs width: compiler '*' and hand-written
   latency_vs_c.svg       cycles per product: compiler '*' vs every hardware design
@@ -16,6 +17,9 @@ Writes SVG files to figures/ (matplotlib):
   div_latency_vs_c.svg   cycles per division: compiler (typical and worst) vs every hardware divider
   div_speedup_vs_c.svg   hardware divider speed-up over the compiler (typical division)
   div_area_throughput.svg  area vs throughput at 32 and 64 bit, dividers
+  mat_sw_cycles.svg      cycles per matrix product vs N: optimised and straightforward C
+  mat_cycles_vs_hw.svg   cycles per matrix: software vs the two hardware designs (latency, interval)
+  mat_area_throughput.svg  area vs matrices/s at 7 x 7 x 8 and 5 x 5 x 16 bit
 --png <dir> also writes PNG previews there (not committed).
 """
 from __future__ import annotations
@@ -299,6 +303,99 @@ def fig_div_area_throughput(sw, cmp_rows):
     return fig
 
 
+NS = [3, 5, 7]
+
+
+def n_axis(ax):
+    ax.set_xticks(NS)
+    ax.set_xticklabels([f"{n} x {n}" for n in NS])
+    ax.set_xlim(2.4, 7.6)
+    ax.set_xlabel("matrix size N x N")
+
+
+def fig_mat_sw_cycles(sw):
+    fig, ax = plt.subplots(figsize=(7.4, 4.6))
+    title(ax, "Software matrix multiply on Nios V/m (random matrices)")
+    series = [("mm_u8", "optimised, 8-bit unsigned", S1, "-"), ("mm_s8", "optimised, 8-bit signed", S1, "--"),
+              ("mm_u16", "optimised, 16-bit unsigned", S2, "-"), ("mm_s16", "optimised, 16-bit signed", S2, "--"),
+              ("mmn_s8", "straightforward, 8-bit signed", S1, ":"),
+              ("mmn_s16", "straightforward, 16-bit signed", S2, ":")]
+    for key, lab, col, ls in series:
+        ys = [num(sw[f"{key}_{n}"]["net_mean_random"]) for n in NS]
+        ax.plot(NS, ys, linestyle=ls, color=col, lw=2, marker="o", ms=6, mec="white", mew=2,
+                label=lab, zorder=3)
+    n_axis(ax)
+    ax.set_yscale("log")
+    plain_log(ax.yaxis, [1000, 3000, 10000, 30000, 100000, 300000])
+    ax.set_ylim(1500, 600000)
+    ax.set_ylabel("clock cycles per N x N product (50 MHz)")
+    ax.legend(frameon=False, fontsize=8.5, loc="upper left", ncol=2)
+    fig.tight_layout()
+    return fig
+
+
+def fig_mat_cycles_vs_hw(sw, rows):
+    fig, axes = plt.subplots(1, 2, figsize=(10.0, 4.6), sharey=True)
+    for ax, w in zip(axes, (8, 16)):
+        title(ax, f"{w}-bit elements, unsigned")
+        ys = [num(sw[f"mm_u{w}_{n}"]["net_mean_random"]) for n in NS]
+        ax.plot(NS, ys, "-", color=INK, lw=2.5, marker="o", ms=7, mec="white", mew=2,
+                label="software, optimised C (typical)", zorder=4)
+        for key, lab, col in (("systolic", "systolic array", S1), ("fused", "fused engine", S3)):
+            pts = [(int(r["n"]), num(r["hw_latency_cycles"]), num(r["hw_ii_cycles"])) for r in rows
+                   if r["hw_design"].startswith(key) and r["width"] == str(w) and r["signed"] == "0"]
+            if not pts:
+                continue
+            xs, lat, ii = zip(*pts)
+            ax.plot(xs, lat, "-", color=col, lw=2, marker="o", ms=6, mec="white", mew=2,
+                    label=f"{lab}: latency", zorder=3)
+            ax.plot(xs, ii, "--", color=col, lw=2, marker="s", ms=6, mec="white", mew=2,
+                    label=f"{lab}: one matrix every", zorder=3)
+        n_axis(ax)
+        ax.set_yscale("log")
+        plain_log(ax.yaxis, [1, 3, 10, 30, 100, 300, 1000, 3000, 10000, 30000, 100000])
+        ax.set_ylim(2, 150000)
+    axes[0].set_ylabel("clock cycles per matrix (50 MHz)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=8.5, loc="lower center", ncol=3)
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    return fig
+
+
+def fig_mat_area_throughput(sw, rows):
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.6), sharey=True)
+    for ax, (n, w) in zip(axes, ((7, 8), (5, 16))):
+        title(ax, f"{n} x {n}, {w}-bit, unsigned")
+        sw_t = CLK_MHZ / num(sw[f"mm_u{w}_{n}"]["net_mean_random"])        # M matrices / s
+        xs = [100, 100000]
+        ax.plot(xs, [sw_t * x / NIOS_LE for x in xs], ":", color=REF, lw=1.2, zorder=1)
+        ax.plot([NIOS_LE], [sw_t], "s", ms=8, color=INK, mec="white", mew=2, zorder=4,
+                label="Nios V/m + optimised C")
+        ax.annotate("Nios V/m system\n+ optimised C", (NIOS_LE, sw_t), xytext=(-8, 14),
+                    textcoords="offset points", ha="right", fontsize=8.5, color=INK)
+        for key, lab, col in (("systolic", "systolic array", S1), ("fused", "fused engine", S3)):
+            r = next((r for r in rows if r["hw_design"].startswith(key) and r["n"] == str(n)
+                      and r["width"] == str(w) and r["signed"] == "0"), None)
+            if r:
+                ax.plot([num(r["hw_le"])], [num(r["hw_matrices_per_s"]) / 1e6], "o", ms=8, color=col,
+                        mec="white", mew=2, zorder=3, label=lab)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        plain_log(ax.xaxis, [300, 1000, 3000, 10000, 30000])
+        ax.set_xlim(300, 40000)
+        ax.set_xlabel("logic elements")
+    plain_log(axes[0].yaxis, [0.001, 0.01, 0.1, 1, 10])
+    axes[0].set_yticklabels(["0.001", "0.01", "0.1", "1", "10"])
+    axes[0].set_ylim(0.0005, 30)
+    axes[0].set_ylabel("million matrix products / s (50 MHz)")
+    axes[0].text(330, 0.0008, "dotted: same throughput per LE as the Nios V/m system",
+                 fontsize=8, color=INK2)
+    handles, labels = axes[1].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=8.5, loc="lower center", ncol=3)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    return fig
+
+
 def main():
     png = None
     if "--png" in sys.argv:
@@ -316,6 +413,11 @@ def main():
                  "div_latency_vs_c": fig_div_latency(sw_div, div_rows),
                  "div_speedup_vs_c": fig_div_speedup(div_rows),
                  "div_area_throughput": fig_div_area_throughput(sw_div, div_rows)})
+    sw_mat = {r["name"]: r for r in read(RES / "sw_mat_baseline.csv")}
+    mat_rows = read(RES / "sw_mat_vs_hw.csv")
+    figs.update({"mat_sw_cycles": fig_mat_sw_cycles(sw_mat),
+                 "mat_cycles_vs_hw": fig_mat_cycles_vs_hw(sw_mat, mat_rows),
+                 "mat_area_throughput": fig_mat_area_throughput(sw_mat, mat_rows)})
     for name, fig in figs.items():
         fig.savefig(OUT / f"{name}.svg")
         if png:

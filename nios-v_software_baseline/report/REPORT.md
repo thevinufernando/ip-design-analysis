@@ -10,22 +10,27 @@
 **dividers:** [shift-and-subtract](../../divider/shift_and_substract_core/report/REPORT.md) ·
 [sequential](../../divider/sequential_divider/report/REPORT.md) ·
 [pipelined array](../../divider/array_divider/report/REPORT.md) ·
-[multiplicative](../../divider/multiplicative_divider/report/REPORT.md)
+[multiplicative](../../divider/multiplicative_divider/report/REPORT.md) ·
+**matrix multipliers:** [2D systolic array](../../matrix_multiplier/2d_systolic_array/report/REPORT.md) ·
+[fused dot-product engine](../../matrix_multiplier/pipelined_fused_dot-product_engine/report/REPORT.md)
 
 ## 1. Summary
 
-The software baseline answers the question: *what does a multiplication or a division cost when
-the CPU has no multiply/divide hardware?* A Nios V/m soft processor (RISC-V RV32I, no M extension)
-was built on the same FPGA and clock as the hardware multipliers and dividers. It runs C code
-compiled with `-march=rv32i`, so every product and quotient is made from basic instructions only
-(add, shift, branch).
+The software baseline answers the question: *what does a multiplication, a division or a matrix
+product cost when the CPU has no multiply/divide hardware?* A Nios V/m soft processor (RISC-V RV32I,
+no M extension) was built on the same FPGA and clock as the hardware multipliers, dividers and
+matrix multipliers. It runs C code compiled with `-march=rv32i`, so every product and quotient is
+made from basic instructions only (add, shift, branch).
 
 - **Main reference: the compiler's operators.** These are `*`, `/` and `%`, what a programmer
   writes; GCC turns them into calls to libgcc's software routines.
 - **Second reference: a hand-written routine**, the software twin of the simplest hardware design.
   For multiplication that is shift-and-add, for division restoring shift-and-subtract.
+- **Matrix multiplication** has no C operator, so it is written in C with `*` for every element
+  product: an optimised version (the reference) and a straightforward triple loop for comparison.
 - **Board runs:** multiplication with 48 vectors per routine (960 products); division with 64 vectors
-  per routine (1,280 quotient/remainder pairs). **0 errors** in both.
+  per routine (1,280 quotient/remainder pairs); matrix multiplication with 16 matrix pairs per routine
+  (384 matrix products). **0 errors** in all three.
 
 ### Multiplication
 
@@ -57,6 +62,19 @@ compiled with `-march=rv32i`, so every product and quotient is made from basic i
 
 ![Cycles per division: compiler '/' '%' vs every hardware divider](figures/div_latency_vs_c.svg)
 
+### Matrix multiplication
+
+| Finding | Evidence |
+|---|---|
+| **Optimised C on Nios V/m: 2,552 cycles (3 × 3, 8 bit) to 65,776 cycles (7 × 7, 16-bit signed) per matrix product, typical** | 84–200 cycles per multiply-accumulate (MAC); 7 × 7 × 8 unsigned: 0.61 ms, 1,650 products/s |
+| **Careful C is 2.2–9.3× faster than the straightforward triple loop** | Constant sizes and unrolled loops, 32-bit products (no `__muldi3`), narrow accumulators; signed values multiplied as magnitudes |
+| **The time follows the bit length of the operand the multiply loop counts on** | GCC picks it (multiplication commutes): A's element in the unsigned routines, B's magnitude in the signed ones. 7 × 7 × 8 unsigned: 11,530 cycles (A = identity) to 46,369 (A = MIN) |
+| **Both hardware designs are 2–3 orders of magnitude faster** | Systolic array: 232–1,445× (latency), 851–4,787× (throughput); fused engine: 150–1,061× and 284–1,342× |
+| **The gap grows with N** | Software work ∝ N³; systolic 3N + 2 cycles and one matrix every N; fused engine N + N² + pipeline, one matrix every N² |
+| **Per logic element: 618–2,943× the Nios system's throughput** | Even the smallest engine (3 × 3 × 8 fused, 915 LEs, 1/6 of the CPU system) is 150× faster per product |
+
+![Cycles per matrix: software vs both hardware matrix multipliers](figures/mat_cycles_vs_hw.svg)
+
 ## 2. What was built
 
 ### 2.1 Hardware: Nios V/m system
@@ -76,7 +94,7 @@ no `rdcycle` counter (the Zicntr extension is only listed for Nios V/c), hence t
 
 Nios V/g was not used: its M extension is always enabled (the IP marks `enableMulDiv` as not
 modifiable), and the baseline is meant to show a CPU without a multiplier or divider. The division
-benchmark runs on the same system and bitstream as the multiplication benchmark.
+and matrix benchmarks run on the same system and bitstream as the multiplication benchmark.
 
 ### 2.2 Software — multiplication
 
@@ -129,6 +147,26 @@ b = 0 gives q = all ones and r = a; MIN / −1 gives q = MIN and r = 0.
   `alt_putchar` writes straight to the JTAG UART. The measured routines do not use the HAL, and the
   calibration is the same 18 cycles. The multiplication program keeps the BSP it was measured with.
 
+### 2.4 Software — matrix multiplication
+
+A third program (`sw/src_mat/`), with its own lightweight BSP like the division program, multiplies
+N × N matrices (N = 3, 5, 7) of 8- or 16-bit elements, signed or unsigned: the problem sizes of the
+two hardware matrix multipliers. Every element product is the C `*`, and the results are exact (the
+hardware's 2W + ⌈log₂N⌉ bits).
+
+| Family | Routines | How C is formed |
+|---|---|---|
+| **Optimised** (`mm_*`, the reference) | one function per (N, W, sign), generated by macros | constant loop bounds, the k-loop of each dot product fully unrolled, row i of A held in registers; every product a 32-bit `*` (`__mulsi3`), since a 16 × 16 product fits 32 bits; accumulators 32-bit for 8-bit elements and 64-bit for 16-bit; signed elements multiplied as magnitudes, sign applied as (p ^ s) − s |
+| **Straightforward** (`mmn_*`) | one generic function per element type, N at run time | the usual i-j-k triple loop, `acc += (int64_t)A[i][k] * B[k][j]` (64-bit products, `__muldi3`) |
+
+- **Why magnitudes:** `__mulsi3` loops once per bit of its second operand. A negative 8- or 16-bit
+  element sign-extended to 32 bits would cost 32 iterations; its magnitude costs at most W. The
+  magnitudes and signs of B are computed once per matrix (N² work), A's once per row.
+- **ISA check:** no `mul` or `div` instruction in the image. The disassembly confirms the structure:
+  each optimised 7 × 7 routine contains 7 `__mulsi3` calls (the unrolled dot product) and 88–184
+  instructions; the straightforward routines call `__muldi3`.
+- **Image:** 12.4 KB.
+
 ## 3. Method
 
 - **Timing:** for each call, `t0 = counter; fn(a, b, p); t1 = counter` with **interrupts disabled**.
@@ -162,6 +200,18 @@ b = 0 gives q = all ones and r = a; MIN / −1 gives q = MIN and r = 0.
     multiplicative 7 + M·c + 1.
   - For the multiplicative dividers, whose latency depends on the data, L is the worst case and II
     the burst average.
+- **Matrix vectors:** per routine 6 corner pairs (0 × random, I × random, MAX × MAX, MIN × MIN,
+  all-ones × all-ones, MIN × MAX) + 10 random pairs whose elements have random bit lengths and signs
+  (the hardware bench's distribution). The optimised and the straightforward routine of a size see
+  the same matrices. Typical = mean over the 10 random pairs, worst = maximum over all 16.
+- **Matrix verification:** every element of C is checked against Python's exact integers: **384
+  products (10,624 elements), 0 errors**. Before the board run, the same C code compiled for the PC
+  passed 11,240,000 element checks against an independent reference. The empty-call calibration is
+  again 18 cycles.
+- **Hardware side (matrices):** latency L (first slice in → last row of C out) and the matrix interval
+  II, both measured by the bench at 50 MHz, for the systolic array and the fused dot-product engine
+  (`scripts/compare_mat.py`). Area is the analysis-revision LE count (the fused engine with 3 tree
+  stages per pipeline segment).
 
 ## 4. Software results — multiplication
 
@@ -486,7 +536,145 @@ Throughput per LE relative to the Nios system, all designs:
 - **The multiplicative dividers gain least (14–91×)**, matching their own report: built from LUTs,
   they are large for their speed.
 
-## 8. Conclusions
+## 8. Software results — matrix multiplication
+
+### 8.1 Cycles per matrix product
+
+Net cycles at 50 MHz for one N × N product (all N² elements of C): mean over the 10 random pairs
+(minimum – maximum over all 16 pairs). The straightforward version's typical value is given for
+comparison.
+
+| N × N | Element | Optimised unsigned | Optimised signed | Cycles per MAC (optimised, u / s) | Straightforward (u / s) |
+|---|---|---|---|---|---|
+| 3 × 3 | 8 bit | **2,552** (1,059 – 3,822) | **2,982** (1,688 – 4,523) | 94.5 / 110.4 | 6,395 / 25,202 |
+| 5 × 5 | 8 bit | **10,519** (4,257 – 16,982) | **12,698** (6,383 – 19,508) | 84.2 / 101.6 | 27,885 / 115,551 |
+| 7 × 7 | 8 bit | **30,286** (11,530 – 46,369) | **33,228** (16,014 – 52,029) | 88.3 / 96.9 | 76,593 / 310,119 |
+| 3 × 3 | 16 bit | **4,772** (1,103 – 7,106) | **5,400** (2,092 – 8,167) | 176.7 / 200.0 | 10,585 / 28,660 |
+| 5 × 5 | 16 bit | **20,779** (4,637 – 32,362) | **23,937** (8,082 – 36,207) | 166.2 / 191.5 | 50,554 / 128,780 |
+| 7 × 7 | 16 bit | **58,152** (12,463 – 88,462) | **65,776** (20,746 – 97,921) | 169.5 / 191.8 | 134,366 / 349,057 |
+
+| N × N, optimised unsigned | 8 bit: time per product · products / s | 16 bit: time per product · products / s |
+|---|---|---|
+| 3 × 3 | 51 µs · 19,600 | 95 µs · 10,500 |
+| 5 × 5 | 210 µs · 4,750 | 416 µs · 2,410 |
+| 7 × 7 | 606 µs · 1,650 | 1,163 µs · 860 |
+
+![Software cycles per matrix product vs N](figures/mat_sw_cycles.svg)
+
+- **The cost is the N³ multiplications.** Going from 3 × 3 to 7 × 7 (27 → 343 MACs, 12.7×) multiplies
+  the cycles by 11.9 (8 bit) and 12.2 (16 bit). A multiply-accumulate costs a nearly constant 84–110
+  cycles with 8-bit elements and 166–200 with 16-bit: the libgcc loop runs once per bit of the
+  multiplier, so twice the width costs about twice the time.
+- Per product this is less than a single `*` in Section 4.1 (128 / 222 cycles at 8 / 16 bit): the
+  unrolled calls have no per-call packing of operands, and the random-length elements give shorter
+  multiply loops than the uniform operands used there.
+
+### 8.2 Where the time goes
+
+Net cycles for the corner pairs, 7 × 7:
+
+| Operands | `mm_u8` | `mm_s8` | `mm_u16` | `mm_s16` | `mmn_u8` | `mmn_s8` | `mmn_u16` | `mmn_s16` |
+|---|---|---|---|---|---|---|---|---|
+| 0 × random | 11,726 | 33,108 | 12,659 | 68,927 | 76,452 | 259,579 | 133,635 | 282,868 |
+| I × random | 11,530 | 31,015 | 12,463 | 62,214 | 80,043 | 266,796 | 135,882 | 291,604 |
+| MAX × MAX | 32,992 | 38,652 | 64,109 | 73,568 | 89,115 | 95,632 | 163,350 | 169,867 |
+| MIN × MIN | **46,369** | **52,029** | **88,462** | **97,921** | 105,579 | **579,948** | 188,046 | **588,327** |
+| all-ones (−1) × all-ones | 36,765 | **16,014** | 67,882 | **20,746** | 98,376 | 572,745 | 172,611 | 572,892 |
+| MIN × MAX | 46,369 | 38,652 | 88,462 | 73,568 | 89,115 | 218,083 | 163,350 | 292,318 |
+
+- **The time follows the bit length of one operand**, the one `__mulsi3` counts on: it runs once per
+  bit until that operand's remaining bits are zero. Multiplication commutes, so GCC chooses which
+  operand that is, and the disassembly shows two different choices.
+  - **Unsigned routines: A's element** (held in a register for the whole row) is the counter. A = 0 or
+    the identity is the cheapest (≈ 11,600 cycles at 8 bit: the loop ends almost at once), and
+    full-length A elements are the slowest whatever B holds (MIN × MIN = MIN × MAX = 46,369).
+  - **Signed routines: B's magnitude** is the counter. All −1 (|B| = 1) is the cheapest (16,014
+    cycles at 8 bit) and B = MIN, magnitude 2^(W−1), the slowest (52,029). 0 × random costs as much as
+    a random product (33,108).
+  - No multiplication is skipped: zero elements still go through the call.
+- **The straightforward code pays for sign extension.** A negative element becomes a 64-bit operand
+  of `__muldi3`, which then loops over up to 64 bits. All −1 or MIN costs ≈ 573,000–588,000 cycles at
+  7 × 7, 3.5–6× the positive MAX × MAX and 6–11× the optimised worst case.
+
+### 8.3 Optimised vs straightforward C
+
+| N × N | 8 bit: unsigned / signed | 16 bit: unsigned / signed |
+|---|---|---|
+| 3 × 3 | 2.5× / 8.5× faster | 2.2× / 5.3× faster |
+| 5 × 5 | 2.7× / 9.1× | 2.4× / 5.4× |
+| 7 × 7 | 2.5× / 9.3× | 2.3× / 5.3× |
+
+- **2.2–2.7× for unsigned elements** comes from the 32-bit products, which are cheaper than
+  `__muldi3`'s 64-bit loop, from the narrow accumulators, and from constant, unrolled loops.
+- **5.3–9.3× for signed elements** adds the magnitudes. In the straightforward code a negative
+  element costs up to 64 iterations; in the optimised code at most W.
+
+## 9. Comparison with the hardware matrix multipliers
+
+Both hardware designs run on the same 50 MHz board clock as the Nios V/m. Their latency and matrix
+interval were measured by the on-board bench; area is the analysis-revision LE count. The hardware
+latency and interval are the same for signed and unsigned elements.
+
+### 9.1 Latency and throughput
+
+Cycles per matrix (speed-up over the optimised C: typical · worst case for latency, typical for the
+interval):
+
+| N × N | Element | Software, typical (worst) | Systolic array: latency | Systolic: one matrix every | Fused engine: latency | Fused: one matrix every |
+|---|---|---|---|---|---|---|
+| 3 × 3 | 8 bit | 2,552 (3,822) | 11 (232× · 348×) | 3 (851×) | 17 (150× · 225×) | 9 (284×) |
+| 5 × 5 | 8 bit | 10,519 (16,982) | 17 (619× · 999×) | 5 (2,104×) | 35 (301× · 485×) | 25 (421×) |
+| 7 × 7 | 8 bit | 30,286 (46,369) | 23 (1,317× · 2,016×) | 7 (4,327×) | 61 (497× · 760×) | 49 (618×) |
+| 3 × 3 | 16 bit | 4,772 (7,106) | 11 (434× · 646×) | 3 (1,591×) | 17 (281× · 418×) | 9 (530×) |
+| 5 × 5 | 16 bit | 20,779 (32,362) | 17 (1,222× · 1,904×) | 5 (4,156×) | 36 (577× · 899×) | 25 (831×) |
+| 7 × 7 | 16 bit | 58,152 (88,462) | does not fit | — | 62 (938× · 1,427×) | 49 (1,187×) |
+
+Unsigned rows; with signed elements (slower software, same hardware) the speed-ups reach 1,445×
+(systolic latency), 4,787× (systolic throughput) and 1,342× (fused throughput).
+
+![Cycles per matrix: software vs both hardware designs](figures/mat_cycles_vs_hw.svg)
+
+- **Both designs beat the software by 2–3 orders of magnitude.**
+  - Systolic array: 232–1,445× in latency and 851–4,787× in throughput.
+  - Fused engine: 150–1,061× and 284–1,342×.
+  - In the worst case: 348–2,262× (systolic) and 225–1,579× (fused).
+- **The gap grows with N.** The software's work grows with N³ (one library multiply per MAC). The
+  systolic array's latency grows with N (3N + 2) and its interval is N, so its throughput lead grows
+  with N². The fused engine's latency and interval grow with N², so its lead grows with N.
+- **The throughput gap is the largest of the three operations in this baseline.** It reaches 4,787×
+  for matrices, against 1,829× for scalar multiplication (Section 5.1) and 2,277× for division
+  (Section 7.2), because a matrix multiplier performs N or N² multiply-accumulates in parallel every
+  cycle.
+- **The fused engine is the only hardware for 7 × 7 with 16-bit elements**: 938× faster than the
+  software per product and 1,187× in a stream.
+
+### 9.2 Area and throughput
+
+The software side is the same Nios V/m system as before (5,324 LEs, 38 M9K).
+
+| N × N, unsigned | Nios V/m + optimised C | Systolic array | Fused engine |
+|---|---|---|---|
+| 3 × 3 × 8 | 19,600 products/s | 16.7 M/s, 1,798 LEs (**2,519×** per LE) | 5.56 M/s, 915 LEs (1,650×) |
+| 5 × 5 × 8 | 4,750 | 10.0 M/s, 4,988 LEs (2,246×) | 2.00 M/s, 1,907 LEs (1,175×) |
+| 7 × 7 × 8 | 1,650 | 7.14 M/s, 9,839 LEs (2,341×) | 1.02 M/s, 3,094 LEs (1,064×) |
+| 3 × 3 × 16 | 10,500 | 16.7 M/s, 6,690 LEs (1,266×) | 5.56 M/s, 2,900 LEs (973×) |
+| 5 × 5 × 16 | 2,410 | 10.0 M/s, 18,499 LEs (1,196×) | 2.00 M/s, 5,679 LEs (779×) |
+| 7 × 7 × 16 | 860 | does not fit | 1.02 M/s, 10,222 LEs (618×) |
+
+(Throughput per LE relative to the Nios system in brackets; including signed rows: systolic
+1,196–2,943×, fused 618–1,928×.)
+
+![Area vs throughput, matrix multipliers](figures/mat_area_throughput.svg)
+
+- **Both designs lie 3 orders of magnitude above the Nios system's throughput per LE.**
+- **The smallest engine (3 × 3 × 8 fused, 915 LEs) is 5.8× smaller than the CPU system** and still
+  150× faster per product and 284× in a stream.
+- **Per LE the systolic array leads the fused engine** in every configuration here (1.3–2.2×), at the
+  common 50 MHz clock. At their own Fmax the fused engine's faster clock puts it ahead at
+  3 × 3 × 16 (see its report). The fused engine wins where the systolic array does not fit, or where
+  only a small part of the device is available.
+
+## 10. Conclusions
 
 **Multiplication**
 
@@ -528,7 +716,23 @@ Throughput per LE relative to the Nios system, all designs:
     product of the same width, so the case for a hardware divider is at least as strong as for a
     hardware multiplier.
 
-## 9. Limitations
+**Matrix multiplication**
+
+13. **In software a matrix product is N³ library multiplications.** The optimised C costs 84–200
+    cycles per MAC: 2,552–65,776 cycles per product for 3 × 3 to 7 × 7 (0.05–1.3 ms at 50 MHz).
+14. **How the C is written matters up to 9×.** Constant sizes and unrolling, 32-bit products instead
+    of `__muldi3`, narrow accumulators, and signed elements multiplied as magnitudes make the
+    optimised code 2.2–2.7× faster (unsigned) and 5.3–9.3× faster (signed) than the straightforward
+    triple loop.
+15. **Both hardware matrix multipliers are 2–3 orders of magnitude faster.** The systolic array is
+    232–1,445× faster in latency and 851–4,787× in throughput; the fused engine 150–1,061× and
+    284–1,342×.
+16. **The gap grows with N** (software N³, hardware N or N² cycles). With up to 4,787× in throughput,
+    matrix multiplication is the operation that gains most from hardware in this project.
+17. **Per area both designs win by about 3 orders of magnitude** (618–2,943× throughput per LE). The
+    smallest engine, at 1/6 of the CPU system's area, is still 150× faster.
+
+## 11. Limitations
 
 - **Only Nios V/m was measured.** Nios V/g has a 1-cycle DSP multiplier (`mul`, per the Nios V
   reference manual); it would change the 32-bit software figure dramatically but is not a
@@ -563,8 +767,18 @@ Throughput per LE relative to the Nios system, all designs:
   were not compiled at 128 / 128, and the Newton–Raphson tree divider does not fit at 128 bit.
 - Nios V/g's hardware divide (32 cycles per the Nios V reference) was not measured, for the same
   reason as its multiplier (Section 2.1).
+- **One optimised matrix implementation was measured.** Further software techniques were not
+  tried, for example Winograd's inner-product algorithm (about N³/2 multiplications), packing two
+  8-bit products into one 32-bit multiply, or steering the shorter operand into `__mulsi3`'s loop
+  counter (Section 8.2; C cannot force GCC's operand order). They could narrow the gap somewhat, not
+  by orders of magnitude.
+- **Matrix timing depends on the elements** (the bit length of B's elements, Section 8.2). The
+  typical figures use the hardware bench's random-length distribution, and the worst case is given
+  alongside. The hardware's latency and interval do not depend on the data.
+- **The 7 × 7 × 16-bit comparison has one hardware design only**: the systolic array does not fit the
+  device at that size.
 
-## 10. Data sources and reproduction
+## 12. Data sources and reproduction
 
 | Result | File |
 |---|---|
@@ -579,6 +793,11 @@ Throughput per LE relative to the Nios system, all designs:
 | Division: raw JTAG UART output | `../results/sw_div_run.log` |
 | Division: software vs hardware table | `../results/sw_div_vs_hw.csv` (`scripts/compare_div.py`) |
 | Hardware divider latency and area | `../../divider/*/results/{board_results,quartus_sweep}.csv` |
+| Matrices: per-routine cycle summary | `../results/sw_mat_baseline.csv` |
+| Matrices: every measured product (metadata, check, cycles) | `../results/sw_mat_raw.csv` |
+| Matrices: raw JTAG UART output (with the matrices) | `../results/sw_mat_run.log` |
+| Matrices: software vs hardware table | `../results/sw_mat_vs_hw.csv` (`scripts/compare_mat.py`) |
+| Hardware matrix multiplier latency and area | `../../matrix_multiplier/*/results/{board_results,quartus_sweep}.csv` |
 
 ```bash
 python nios-v_software_baseline/scripts/build_hw.py         # Platform Designer system + .sof
@@ -588,5 +807,8 @@ python nios-v_software_baseline/scripts/compare.py          # software vs hardwa
 python nios-v_software_baseline/scripts/build_sw.py --bench div   # division program (own BSP)
 python nios-v_software_baseline/scripts/run_sw.py --bench div     # program, download, check, cycles
 python nios-v_software_baseline/scripts/compare_div.py            # software vs hardware dividers
+python nios-v_software_baseline/scripts/build_sw.py --bench mat   # matrix program (own BSP)
+python nios-v_software_baseline/scripts/run_sw.py --bench mat     # program, download, check, cycles
+python nios-v_software_baseline/scripts/compare_mat.py            # software vs hardware matrix multipliers
 python nios-v_software_baseline/report/make_figures.py      # regenerate the figures
 ```

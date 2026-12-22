@@ -14,8 +14,9 @@
  *   ET : element type (uint8_t / uint16_t)
  *   AT : accumulator / result type (uint32_t for W = 8, uint64_t for W = 16)
  * The product of two W-bit values (W <= 16) fits 32 bits, so it is formed by
- * the 32-bit '*' (__mulsi3, which loops over the bits of b[k][j]) and only the
- * running sum is widened.
+ * the 32-bit '*' (__mulsi3) and only the running sum is widened. __mulsi3
+ * loops once per bit of one operand; '*' commutes and GCC chose a[i][k] (the
+ * row register) for that role here - see the report, Section 8.2.
  * ------------------------------------------------------------------------- */
 #define MM_OPT_U(NAME, N, ET, AT)                                              \
 NOINLINE void NAME(const void *va, const void *vb, void *vc)                   \
