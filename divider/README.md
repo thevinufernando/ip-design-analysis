@@ -16,6 +16,18 @@ Nios V soft CPU.
 | Multiplicative | [`multiplicative_divider`](multiplicative_divider) | Reciprocal approximation: table estimate, Newton–Raphson or Goldschmidt iterations, exact remainder correction; reuses the multipliers of `../multiplier` |
 | Software baseline | [`../nios-v_software_baseline`](../nios-v_software_baseline) | C division on a Nios V/m CPU without a divide instruction |
 
+## Designs
+
+Every design was simulated, compiled across its configurations in Quartus and tested on the DE0-Nano; the Verified column lists the evidence.
+
+| Design | Location | Description | Verified |
+|---|---|---|---|
+| Shift-and-subtract divider, combinational (WN / WD) | `shift_and_substract_core` | Restoring array divider: one trial subtraction per dividend bit, the borrow selects the next partial remainder; first stages trimmed to the dividend bits available; mixed widths; signed by sign-magnitude; RISC-V/C rules (truncating quotient, divide-by-zero and overflow results) | Simulation, Quartus sweep 8–128 bit, board 8–128 bit, measured delay |
+| Sequential dividers — restoring, non-restoring, radix 2^k | `sequential_divider` | One divider stage reused over clock cycles: restoring (subtract, keep or restore; WN + 1 cycles), non-restoring (add or subtract by the remainder's sign, one correction cycle; WN + 2 cycles) and radix 2^k (k chained non-restoring steps per cycle; WN/k + 2 cycles); mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
+| Pipelined array divider (restoring) | `array_divider` | The restoring array (trimmed first rows) cut into pipeline stages every 1, 2, 4 or 8 rows: one division per clock cycle, latency WN/k + 2 cycles; divisor bit length carried down the pipeline for the trimmed rows; mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
+| Multiplicative dividers — Newton–Raphson, Goldschmidt | `multiplicative_divider` | Division by reciprocal approximation: normalize the divisor, table estimate of 1/d, iterations that double the correct bits (Newton–Raphson: one shared multiplier; Goldschmidt: two multipliers in parallel), then an exact remainder correction; reuses the Dadda tree or the sequential radix-16 multiplier; mixed widths, signed, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
+| Software baseline — Nios V/m (RV32I, no divide instruction) | `../nios-v_software_baseline` | C on a Nios V/m soft CPU, 8–128 bit, signed & unsigned, RISC-V/C rules: the compiler's `/` and `%` (libgcc; Knuth's algorithm D for 128 bit) and a hand-written restoring shift-and-subtract; cycles per division measured on the board and compared with the hardware designs | Board: 1,280 divisions checked |
+
 ## Common features
 
 - **Parameters:** dividend width `WN` and divisor width `WD` (mixed widths, 8–128 bit each) and one
@@ -42,6 +54,16 @@ Each design project contains the same stages:
 
 ## Documentation
 
-- Per-design evaluation reports: `<design>/report/REPORT.md`
-- Cross-design analysis and software comparison: [`analysis/ANALYSIS_REPORT.md`](analysis/ANALYSIS_REPORT.md)
-- Build and run commands: [top-level README](../README.md)
+Evaluation reports:
+
+- [Combinational shift-and-subtract divider](shift_and_substract_core/report/REPORT.md)
+- [Sequential dividers (restoring, non-restoring, radix 2^k)](sequential_divider/report/REPORT.md)
+- [Pipelined array divider](array_divider/report/REPORT.md)
+- [Multiplicative dividers (Newton–Raphson, Goldschmidt)](multiplicative_divider/report/REPORT.md)
+- [Software baseline on Nios V/m (division sections)](../nios-v_software_baseline/report/REPORT.md)
+
+Cross-design analysis and software comparison:
+
+- [Analysis report](analysis/ANALYSIS_REPORT.md)
+
+Build and run commands: [top-level README](../README.md)

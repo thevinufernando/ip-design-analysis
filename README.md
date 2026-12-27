@@ -1,4 +1,4 @@
-# IP Design Analysis
+# Digital Arithmetic IP Design Analysis
 
 Design, verification and evaluation of arithmetic IP blocks on an FPGA. Each operation is
 implemented with several architectures, and every design is compared on **performance**
@@ -6,49 +6,64 @@ implemented with several architectures, and every design is compared on **perfor
 memory), measured in simulation, in static timing analysis **and on real hardware**.
 A software implementation using only basic instructions on a soft CPU serves as the baseline.
 
-| IP block | Configurations | Status |
-|---|---|---|
-| Integer multiplier | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned | phase 1 complete ([overview](multiplier/README.md)) |
-| Integer divider | 8 / 16 / 32 / 64 / 128-bit dividend and divisor (mixed widths), signed & unsigned | phase 1 complete ([overview](divider/README.md)) |
-| Matrix multiplier | 3×3, 5×5, 7×7, 8- and 16-bit elements, signed & unsigned | phase 1 complete ([overview](matrix_multiplier/README.md)) |
+| IP block | Configurations |
+|---|---|
+| [Integer multiplier](multiplier/README.md) | 8 / 16 / 32 / 64 / 128-bit, signed & unsigned |
+| [Integer divider](divider/README.md) | 8 / 16 / 32 / 64 / 128-bit dividend and divisor (mixed widths), signed & unsigned |
+| [Matrix multiplier](matrix_multiplier/README.md) | 3×3, 5×5, 7×7, 8- and 16-bit elements, signed & unsigned |
 
 **Target:** Terasic DE0-Nano — Intel/Altera Cyclone IV E `EP4CE22F17C6N` (22,320 LEs, 50 MHz)
 **HDL:** SystemVerilog
 
-## Designs
+## What has been built
 
-| Design | Location | Description | Verified |
-|---|---|---|---|
-| Shift-and-add, combinational (W×W) | `multiplier/shift_and_add_core` (`rtl/same_width`) | Fully unrolled shift-and-add multiplier; LSHIFT (2W-bit adders) and RSHIFT/array (W+1-bit adders) architectures; two's-complement signed mode | Simulation, Quartus sweep 8–128 bit, board 8–64 bit, measured delay |
-| Shift-and-add, combinational, mixed width (WA×WB) | `multiplier/shift_and_add_core` (`rtl/mixed_width`, revision `shift_and_add_mixed`) | Different operand widths, per-operand signedness (U×U, S×S, S×U, U×S), optional operand swap so the narrower operand drives the adder chain | Simulation, Quartus sweep, board, measured delay |
-| Sequential shift-and-add v1 — textbook | `multiplier/sequential_multiplier` (`rtl/v1_textbook`) | One multiplier bit per cycle; shifting multiplicand register and a (WA+WB)-bit adder; mixed widths, per-operand signedness, operand swap | Simulation, Quartus sweep 8–128 bit, board |
-| Sequential shift-and-add v2 — single adder | `multiplier/sequential_multiplier` (`rtl/v2_single_adder`) | One multiplier bit per cycle; fixed multiplicand, one (W+1)-bit adder, multiplier stored in the low half of the product register | Simulation, Quartus sweep 8–128 bit, board |
-| Sequential shift-and-add v3 — radix 2^k | `multiplier/sequential_multiplier` (`rtl/v3_radix`) | k ∈ {1, 2, 4, 8} multiplier bits per cycle with k chained adders; spans v2 (k = 1) to the combinational array (k = W) | Simulation, Quartus sweep 8–128 bit, board |
-| Array multiplier (carry-save) | `multiplier/array_multiplier` | Parallel array of full-adder rows (carry-save, one row per multiplier bit) with a final carry-propagate adder (FPGA carry chain or LUT ripple); Baugh-Wooley signed handling; mixed widths, per-operand signedness, operand swap | Simulation, Quartus sweep 8–128 bit, board, measured delay |
-| Tree multipliers — Wallace and Dadda | `multiplier/tree_multiplier` | Same partial products as the array, reduced column by column in log-depth stages of full/half adders (Wallace: greedy, Dadda: minimal adders to the 2-3-4-6-9-13… targets), then one carry-chain adder; schedule computed at elaboration; Baugh-Wooley signed handling; mixed widths | Simulation, Quartus sweep 8–128 bit, board, measured delay |
-| Software baseline — Nios V/m (RV32I, no multiply/divide instructions) | `nios-v_software_baseline` | Nios V/m soft CPU system (32 KB on-chip RAM, JTAG UART, fabric cycle counter) running C, 8–128 bit, signed & unsigned. Multiplication: the compiler's `*` (libgcc; word-wise for 64/128 bit) and a hand-written multi-word shift-and-add. Division: the compiler's `/` and `%` (libgcc; Knuth's algorithm D for 128 bit) and a hand-written restoring shift-and-subtract. Matrix multiplication (3×3–7×7, 8/16-bit): optimised C with the compiler's `*` and a straightforward version. Cycles per operation measured on the board and compared with the hardware designs | Board: 960 products, 1,280 divisions and 384 matrix products checked |
-| Shift-and-subtract divider, combinational (WN / WD) | `divider/shift_and_substract_core` | Restoring array divider: one trial subtraction per dividend bit, the borrow selects the next partial remainder; first stages trimmed to the dividend bits available; mixed widths; signed by sign-magnitude; RISC-V/C rules (truncating quotient, divide-by-zero and overflow results) | Simulation, Quartus sweep 8–128 bit, board 8–128 bit, measured delay |
-| Sequential dividers — restoring, non-restoring, radix 2^k | `divider/sequential_divider` | One divider stage reused over clock cycles: restoring (subtract, keep or restore; WN + 1 cycles), non-restoring (add or subtract by the remainder's sign, one correction cycle; WN + 2 cycles) and radix 2^k (k chained non-restoring steps per cycle; WN/k + 2 cycles); mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
-| Pipelined array divider (restoring) | `divider/array_divider` | The restoring array (trimmed first rows) cut into pipeline stages every 1, 2, 4 or 8 rows: one division per clock cycle, latency WN/k + 2 cycles; divisor bit length carried down the pipeline for the trimmed rows; mixed widths, signed by sign-magnitude, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
-| Multiplicative dividers — Newton–Raphson, Goldschmidt | `divider/multiplicative_divider` | Division by reciprocal approximation: normalize the divisor, table estimate of 1/d, iterations that double the correct bits (Newton–Raphson: one shared multiplier; Goldschmidt: two multipliers in parallel), then an exact remainder correction; reuses the Dadda tree or the sequential radix-16 multiplier; mixed widths, signed, RISC-V/C rules | Simulation, Quartus sweep 8–128 bit, board 8–128 bit |
-| 2D systolic array matrix multiplier (N × N) | `matrix_multiplier/2d_systolic_array` | Output-stationary systolic array of N × N processing elements, each with a reused Dadda tree multiplier and an accumulator; A flows right and B flows down with a skew so that A[i][k] and B[k][j] meet in PE(i, j); one matrix every N cycles, latency 3N + 2; N = 3, 5, 7, 8- or 16-bit elements (16-bit: N ≤ 5), signed or unsigned | Simulation, Quartus sweep, board (N = 3, 5, 7 at 8 bit; 3, 5 at 16 bit) |
-| Pipelined fused dot-product engine (N × N) | `matrix_multiplier/pipelined_fused_dot-product_engine` | One dot-product unit computes C element by element: the partial products of all N multiplications of a dot product are reduced by ONE pipelined Dadda tree (adapted from the tree multiplier) with a single final adder; double-buffered operands, rotating rows/columns instead of multiplexers; one element per cycle, one matrix every N² cycles; N = 3, 5, 7, 8- or 16-bit elements (7 × 7 × 16 fits), signed or unsigned | Simulation, Quartus sweep, board (N = 3, 5, 7 at 8 and 16 bit) |
+- **Integer multipliers** ([details](multiplier/README.md)): combinational shift-and-add (same
+  and mixed operand widths), sequential shift-and-add (textbook, single-adder and radix 2^k),
+  a carry-save array multiplier, and Wallace and Dadda tree multipliers.
+- **Integer dividers** ([details](divider/README.md)): a combinational shift-and-subtract divider,
+  sequential dividers (restoring, non-restoring and radix 2^k), a pipelined restoring array divider,
+  and multiplicative Newton–Raphson and Goldschmidt dividers that reuse the multiplier designs.
+- **Matrix multipliers** ([details](matrix_multiplier/README.md)): a 2D output-stationary
+  systolic array and a pipelined fused dot-product engine.
+- **Software baseline:** a Nios V/m soft CPU (RISC-V RV32I, no multiply or divide instructions)
+  running C code for all three operations, measured on the same board and clock.
 
-Evaluation reports: [combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md) ·
-[sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md) ·
-[array multiplier](multiplier/array_multiplier/report/REPORT.md) ·
-[tree multipliers](multiplier/tree_multiplier/report/REPORT.md) ·
-[shift-and-subtract divider](divider/shift_and_substract_core/report/REPORT.md) ·
-[sequential dividers](divider/sequential_divider/report/REPORT.md) ·
-[pipelined array divider](divider/array_divider/report/REPORT.md) ·
-[multiplicative dividers](divider/multiplicative_divider/report/REPORT.md) ·
-[2D systolic array](matrix_multiplier/2d_systolic_array/report/REPORT.md) ·
-[fused dot-product engine](matrix_multiplier/pipelined_fused_dot-product_engine/report/REPORT.md) ·
-[software baseline on Nios V/m](nios-v_software_baseline/report/REPORT.md).
-Cross-design comparison of all multipliers / dividers / matrix multipliers and the software baseline:
-[multiplier analysis](multiplier/analysis/ANALYSIS_REPORT.md) ·
-[divider analysis](divider/analysis/ANALYSIS_REPORT.md) ·
-[matrix multiplier analysis](matrix_multiplier/analysis/ANALYSIS_REPORT.md).
+Every design is parameterised, signed and unsigned, and was verified in self-checking Questa
+simulations, compiled across its configurations in Quartus, and tested on the DE0-Nano with every
+result checked against a reference model. No design uses the FPGA's hardware multipliers
+(DSP blocks): all arithmetic is built from logic.
+
+## Reports
+
+**Evaluation reports — multipliers**
+
+- [Combinational shift-and-add](multiplier/shift_and_add_core/report/REPORT.md)
+- [Sequential shift-and-add](multiplier/sequential_multiplier/report/REPORT.md)
+- [Array multiplier](multiplier/array_multiplier/report/REPORT.md)
+- [Tree multipliers (Wallace, Dadda)](multiplier/tree_multiplier/report/REPORT.md)
+
+**Evaluation reports — dividers**
+
+- [Shift-and-subtract divider](divider/shift_and_substract_core/report/REPORT.md)
+- [Sequential dividers](divider/sequential_divider/report/REPORT.md)
+- [Pipelined array divider](divider/array_divider/report/REPORT.md)
+- [Multiplicative dividers (Newton–Raphson, Goldschmidt)](divider/multiplicative_divider/report/REPORT.md)
+
+**Evaluation reports — matrix multipliers**
+
+- [2D systolic array](matrix_multiplier/2d_systolic_array/report/REPORT.md)
+- [Pipelined fused dot-product engine](matrix_multiplier/pipelined_fused_dot-product_engine/report/REPORT.md)
+
+**Software baseline**
+
+- [Software baseline on Nios V/m](nios-v_software_baseline/report/REPORT.md) (multiplication, division and matrix multiplication)
+
+**Cross-design comparisons** (all designs of a block and the software baseline)
+
+- [Multiplier analysis](multiplier/analysis/ANALYSIS_REPORT.md)
+- [Divider analysis](divider/analysis/ANALYSIS_REPORT.md)
+- [Matrix multiplier analysis](matrix_multiplier/analysis/ANALYSIS_REPORT.md)
+
 Results of each design are kept in its `results/` folder (simulation summary, resource/timing
 sweeps, board measurements, measured propagation delays).
 
